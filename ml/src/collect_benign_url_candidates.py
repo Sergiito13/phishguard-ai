@@ -16,6 +16,7 @@ import argparse
 import csv
 import gzip
 import ipaddress
+import random
 import re
 import socket
 import urllib.error
@@ -36,11 +37,16 @@ MANIFEST_COLUMNS = ("source_id", "sitemap_url", "source_reference", "license")
 OUTPUT_COLUMNS = ("url", "source_id", "source_reference", "license", "collected_at")
 SUMMARY_COLUMNS = (
     "source_id", "sitemaps_fetched", "urls_seen", "urls_collected",
-    "urls_rejected", "status",
+    "urls_rejected", "urls_sampled_out", "locale_buckets_seen", "status",
 )
 UA = "PhishGuardAI-SitemapResearch/0.1"
 MAX_XML_BYTES = 16_000_000
 MAX_UNCOMPRESSED_BYTES = 16_000_000
+# A bounded full-sitemap pass prevents sampling only the first locale/path.
+MAX_SCANNED_URLS = 200_000
+MAX_BALANCED_OUTPUT_URLS = 5_000
+MAX_LOCALE_BUCKETS = 64
+LOCALE_PREFIX_RE = re.compile(r"^[a-z]{2}(?:-[a-z]{2})?$", re.IGNORECASE)
 SOURCE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 REJECTED_HOST_SUFFIXES = (".local", ".localhost", ".internal", ".lan", ".home", ".onion", ".test", ".example", ".invalid")
 
@@ -223,12 +229,52 @@ def parse_sitemap(xml: bytes) -> tuple[str, list[str]]:
     return kind, results
 
 
+def locale_bucket(url: str) -> str:
+    """Best-effort language bucket for sampling, never a trusted language label.
+
+    /ar/... and /en-US/... receive separate buckets; non-prefixed paths
+    are pooled under '_other'. This is a path-pattern heuristic only.
+    """
+    pieces = urlsplit(url).path.strip("/").split("/", 1)
+    prefix = pieces[0].lower() if pieces else ""
+    return prefix if LOCALE_PREFIX_RE.fullmatch(prefix) else "_other"
+
+
+def select_balanced(reservoirs: dict[str, list[str]], max_urls: int) -> list[str]:
+    """Round-robin locale buckets so sitemap ordering cannot dominate output."""
+    selected: list[str] = []
+    keys = sorted(reservoirs)
+    position = 0
+    while len(selected) < max_urls:
+        added = False
+        for key in keys:
+            if position < len(reservoirs[key]):
+                selected.append(reservoirs[key][position])
+                added = True
+                if len(selected) == max_urls:
+                    break
+        if not added:
+            break
+        position += 1
+    return selected
+
+
 def collect_source(source: Source, fetcher, *, max_urls: int = 1000,
                    max_sitemaps: int = 20, max_depth: int = 2,
-                   collected_at: str | None = None) -> tuple[list[dict[str, str]], dict]:
-    """Collect URL metadata only; robots rules and exact host boundary apply."""
+                   collected_at: str | None = None,
+                   sampling: str = "balanced", sample_seed: int = 42) -> tuple[list[dict[str, str]], dict]:
+    """Collect only URL metadata, obey robots, then sample without order bias.
+
+    balanced: scan the full bounded sitemap inventory, maintain a bounded
+    reservoir for each observed locale-prefix bucket, and round-robin buckets.
+    first: legacy first-N behavior, useful for debugging / comparisons.
+    """
     if min(max_urls, max_sitemaps) < 1 or max_depth < 0:
         raise ValueError("Invalid collection limits")
+    if sampling not in {"balanced", "first"}:
+        raise ValueError("Unknown sampling strategy")
+    if sampling == "balanced" and max_urls > MAX_BALANCED_OUTPUT_URLS:
+        raise ValueError(f"Balanced sampling supports at most {MAX_BALANCED_OUTPUT_URLS} URLs per source")
     _, host = https_url(source.sitemap_url)
     robots = load_robots(host, fetcher)
     if not robots.can_fetch(UA, source.sitemap_url):
@@ -236,11 +282,16 @@ def collect_source(source: Source, fetcher, *, max_urls: int = 1000,
     queue = deque([(source.sitemap_url, 0)])
     visited: set[str] = set()
     found: set[str] = set()
-    rows: list[dict[str, str]] = []
+    first_urls: list[str] = []
+    reservoirs: dict[str, list[str]] = {}
+    counts: dict[str, int] = {}
+    rng = random.Random(sample_seed)
     urls_seen = 0
     rejected = 0
     date_string = collected_at or datetime.now(timezone.utc).date().isoformat()
-    while queue and len(visited) < max_sitemaps and len(rows) < max_urls:
+    while queue and len(visited) < max_sitemaps:
+        if sampling == "first" and len(first_urls) >= max_urls:
+            break
         url, depth = queue.popleft()
         if url in visited:
             continue
@@ -268,27 +319,52 @@ def collect_source(source: Source, fetcher, *, max_urls: int = 1000,
         else:
             for candidate in links:
                 urls_seen += 1
+                if urls_seen > MAX_SCANNED_URLS:
+                    raise SourceFailure("Sitemap candidate scan limit exceeded")
                 normalized = canonical_candidate(candidate, host)
                 if (normalized is None or not robots.can_fetch(UA, normalized)
                         or normalized in found):
                     rejected += 1
                     continue
                 found.add(normalized)
-                rows.append({
-                    "url": normalized,
-                    "source_id": source.source_id,
-                    "source_reference": source.source_reference,
-                    "license": source.license,
-                    "collected_at": date_string,
-                })
-                if len(rows) >= max_urls:
-                    break
+                if sampling == "first":
+                    first_urls.append(normalized)
+                    if len(first_urls) >= max_urls:
+                        break
+                    continue
+                bucket = locale_bucket(normalized)
+                if bucket not in reservoirs and len(reservoirs) >= MAX_LOCALE_BUCKETS:
+                    bucket = "_overflow"
+                if bucket not in reservoirs:
+                    reservoirs[bucket] = []
+                    counts[bucket] = 0
+                counts[bucket] += 1
+                entries = reservoirs[bucket]
+                # Standard reservoir sampling: every valid URL in a bucket has
+                # equal probability of inclusion, independently of sitemap order.
+                if len(entries) < max_urls:
+                    entries.append(normalized)
+                else:
+                    replace_at = rng.randrange(counts[bucket])
+                    if replace_at < max_urls:
+                        entries[replace_at] = normalized
+    selected = (first_urls if sampling == "first"
+                else select_balanced(reservoirs, max_urls))
+    rows = [{
+        "url": value,
+        "source_id": source.source_id,
+        "source_reference": source.source_reference,
+        "license": source.license,
+        "collected_at": date_string,
+    } for value in selected]
     return rows, {
         "source_id": source.source_id,
         "sitemaps_fetched": len(visited),
         "urls_seen": urls_seen,
         "urls_collected": len(rows),
         "urls_rejected": rejected,
+        "urls_sampled_out": max(0, len(found) - len(rows)),
+        "locale_buckets_seen": len(reservoirs) if sampling == "balanced" else 0,
         "status": "collected" if rows else "no_eligible_urls",
     }
 
@@ -313,14 +389,15 @@ def write_outputs(rows: list[dict[str, str]], summaries: list[dict],
 
 
 def run_collection(sources: list[Source], fetcher, *, max_urls: int = 1000,
-                   max_sitemaps: int = 20, max_depth: int = 2) -> tuple[list[dict], list[dict]]:
+                   max_sitemaps: int = 20, max_depth: int = 2,
+                   sampling: str = "balanced", sample_seed: int = 42) -> tuple[list[dict], list[dict]]:
     rows: list[dict] = []
     summaries: list[dict] = []
     for source in sources:
         try:
             collected, summary = collect_source(
                 source, fetcher, max_urls=max_urls, max_sitemaps=max_sitemaps,
-                max_depth=max_depth,
+                max_depth=max_depth, sampling=sampling, sample_seed=sample_seed,
             )
             rows.extend(collected)
             summaries.append(summary)
@@ -342,10 +419,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-urls-per-source", type=int, default=1000)
     parser.add_argument("--max-sitemaps-per-source", type=int, default=20)
     parser.add_argument("--max-index-depth", type=int, default=2)
+    parser.add_argument("--sampling", choices=("balanced", "first"), default="balanced",
+                        help="balanced scans each bounded sitemap and samples across locale-path buckets; first is legacy first-N")
+    parser.add_argument("--sample-seed", type=int, default=42,
+                        help="Repeatable sampling seed (default: 42)")
     parser.add_argument("--timeout", type=float, default=10.0)
     args = parser.parse_args(argv)
     if min(args.max_urls_per_source, args.max_sitemaps_per_source, args.timeout) <= 0 or args.max_index_depth < 0:
         parser.error("Invalid limits")
+    if args.sampling == "balanced" and args.max_urls_per_source > MAX_BALANCED_OUTPUT_URLS:
+        parser.error(f"Balanced sampling supports at most {MAX_BALANCED_OUTPUT_URLS} URLs per source")
     # Pre-validate destination before connecting to any external server.
     if not args.output.resolve().is_relative_to(LOCAL_DIRECTORY.resolve()):
         parser.error("URL-level output must remain in ml/data/candidate_sources/benign/")
@@ -357,6 +440,7 @@ def main(argv: list[str] | None = None) -> None:
     collected, summaries = run_collection(
         sources, fetch, max_urls=args.max_urls_per_source,
         max_sitemaps=args.max_sitemaps_per_source, max_depth=args.max_index_depth,
+        sampling=args.sampling, sample_seed=args.sample_seed,
     )
     print("PUBLIC SITEMAP CANDIDATE COLLECTION (UNVERIFIED)")
     for item in summaries:

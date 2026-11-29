@@ -234,3 +234,117 @@ def test_global_dns_address_allowed(monkeypatch):
         (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("1.1.1.1", 443)),
     ])
     assert mod._check_global_dns("docs.example.org") is None
+
+# Sampling regression tests: the Astro pilot previously returned only /ar/
+# because first-N from a language-sorted sitemap has a systematic bias.
+def _site_xml(urls):
+    from xml.sax.saxutils import escape
+    return ("<urlset>" + "".join(f"<url><loc>{escape(u)}</loc></url>" for u in urls)
+            + "</urlset>").encode("utf-8")
+
+
+def _sample_fixture():
+    base = "https://docs.example.org"
+    urls = ([f"{base}/ar/guides/guide-{i}/" for i in range(50)]
+            + [f"{base}/en/guides/guide-{i}/" for i in range(50)]
+            + [f"{base}/es/guides/guide-{i}/" for i in range(50)])
+    return fetch_map({
+        "https://docs.example.org/robots.txt": ROBOTS,
+        "https://docs.example.org/sitemap.xml": _site_xml(urls),
+    })
+
+
+def test_balanced_sampling_handles_language_sorted_sitemaps():
+    rows, stat = mod.collect_source(source(), _sample_fixture(), max_urls=12,
+                                    sampling="balanced", sample_seed=42)
+    assert len(rows) == 12
+    by_locale = {locale: sum(f"/{locale}/" in r["url"] for r in rows)
+                 for locale in ("ar", "en", "es")}
+    assert by_locale == {"ar": 4, "en": 4, "es": 4}
+    assert stat["urls_seen"] == 150
+    assert stat["urls_sampled_out"] == 138
+    assert stat["locale_buckets_seen"] == 3
+
+
+def test_balanced_sampling_deterministic_for_seed():
+    a, _ = mod.collect_source(source(), _sample_fixture(), max_urls=12,
+                              sample_seed=42)
+    b, _ = mod.collect_source(source(), _sample_fixture(), max_urls=12,
+                              sample_seed=42)
+    assert a == b
+    c, _ = mod.collect_source(source(), _sample_fixture(), max_urls=12,
+                              sample_seed=9)
+    assert c != a
+
+
+def test_legacy_first_strategy_keeps_old_behavior():
+    rows, stats = mod.collect_source(source(), _sample_fixture(), max_urls=12,
+                                     sampling="first")
+    assert len(rows) == 12
+    assert all("/ar/" in row["url"] for row in rows)
+    assert stats["urls_seen"] == 12
+
+
+def test_sampling_with_non_locale_paths_is_still_bounded_and_diverse():
+    base = "https://docs.example.org"
+    urls = [f"{base}/guides/page-{i}" for i in range(20)]
+    urls += [f"{base}/reference/page-{i}" for i in range(20)]
+    fetcher = fetch_map({
+        f"{base}/robots.txt": ROBOTS,
+        f"{base}/sitemap.xml": _site_xml(urls),
+    })
+    rows, summary = mod.collect_source(source(), fetcher, max_urls=10)
+    assert len(rows) == 10
+    assert len({r["url"] for r in rows}) == 10
+    assert summary["locale_buckets_seen"] == 1
+    assert {r["url"].split("/")[3] for r in rows} == {"guides", "reference"}
+
+
+def test_balanced_sampling_respects_robots_with_full_scan():
+    base = "https://docs.example.org"
+    urls = [f"{base}/ar/public/{i}" for i in range(30)]
+    urls += [f"{base}/es/private/{i}" for i in range(30)]
+    fetcher = fetch_map({
+        f"{base}/robots.txt": b"User-agent: *\nDisallow: /es/private/\n",
+        f"{base}/sitemap.xml": _site_xml(urls),
+    })
+    rows, stats = mod.collect_source(source(), fetcher, max_urls=10)
+    assert len(rows) == 10
+    assert all("/es/private/" not in r["url"] for r in rows)
+    assert stats["urls_rejected"] == 30
+
+
+def test_balanced_sampling_scans_all_sitemap_index_children():
+    base = "https://docs.example.org"
+    index = _site_xml([])  # replaced with sitemapindex below
+    index = (f"<sitemapindex><sitemap><loc>{base}/ar.xml</loc></sitemap>"
+             f"<sitemap><loc>{base}/es.xml</loc></sitemap></sitemapindex>").encode()
+    fetcher = fetch_map({
+        f"{base}/robots.txt": ROBOTS,
+        f"{base}/sitemap.xml": index,
+        f"{base}/ar.xml": _site_xml([f"{base}/ar/page-{i}" for i in range(25)]),
+        f"{base}/es.xml": _site_xml([f"{base}/es/page-{i}" for i in range(25)]),
+    })
+    rows, stats = mod.collect_source(source(), fetcher, max_urls=10)
+    assert len(rows) == 10
+    assert sum("/ar/" in r["url"] for r in rows) == 5
+    assert sum("/es/" in r["url"] for r in rows) == 5
+    assert stats["sitemaps_fetched"] == 3
+
+
+def test_balanced_sampling_enforces_scan_cap(monkeypatch):
+    monkeypatch.setattr(mod, "MAX_SCANNED_URLS", 10)
+    with pytest.raises(mod.SourceFailure, match="scan limit"):
+        mod.collect_source(source(), _sample_fixture(), max_urls=2)
+
+
+def test_balanced_sampling_rejects_excessive_requested_output():
+    with pytest.raises(ValueError, match="at most"):
+        mod.collect_source(source(), _sample_fixture(),
+                           max_urls=mod.MAX_BALANCED_OUTPUT_URLS + 1)
+
+
+def test_locale_bucket_is_heuristic_only():
+    assert mod.locale_bucket("https://docs.example.org/ar/page") == "ar"
+    assert mod.locale_bucket("https://docs.example.org/en-US/page") == "en-us"
+    assert mod.locale_bucket("https://docs.example.org/guides/page") == "_other"
