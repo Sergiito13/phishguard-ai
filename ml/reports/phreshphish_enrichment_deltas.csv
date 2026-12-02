@@ -1,0 +1,3 @@
+variant,delta_recall_B_minus_A,delta_fpr_B_minus_A,delta_f1_B_minus_A,delta_benign_path_fpr_B_minus_A,benign_false_positives_rescued,benign_new_false_positives,phishing_new_detections,phishing_lost_detections
+v2_27,-0.05084745762711862,-0.06578947368421051,-0.003960844225655014,-0.09090909090909088,6,1,0,3
+v2_31,-0.016949152542372836,-0.09210526315789475,0.025236236066315865,-0.09090909090909088,7,0,1,2
