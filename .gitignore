@@ -365,3 +365,6 @@ Desktop.ini
 # Allow React/TypeScript source utilities
 !/frontend/src/lib/
 !/frontend/src/lib/**
+
+# New candidate datasets
+ml/data/candidate_sources/
