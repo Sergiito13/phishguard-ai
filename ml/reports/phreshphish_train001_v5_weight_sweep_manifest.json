@@ -1,0 +1,84 @@
+{
+  "kind": "exploratory_train001_v5_weight_sensitivity",
+  "candidate_rows": 3108,
+  "candidate_groups": 2969,
+  "candidate_sha256": "a68e8c17d71596edf13c4e3277a3dc6dbc717f844a3e01a884cca4b3e11aff08",
+  "v2_input_sha256": "6a4e1d9aeab37e7196aadee485e268bc8b447726a596c99841fb5407edfce442",
+  "v3_reference_report_sha256": "5d9d96bd5c314a07f07d230774b6be1bf48edf3d5c6287e0388595735ea09c74",
+  "v3_replay_passed": true,
+  "shares_relative_to_original_training_weight_mass": [
+    0.0,
+    0.005,
+    0.01,
+    0.02,
+    0.04
+  ],
+  "features": [
+    "v2_url_length",
+    "v2_hostname_length",
+    "v2_query_length",
+    "v2_digit_count",
+    "v2_letter_count",
+    "v2_dot_count",
+    "v2_hyphen_count",
+    "v2_at_count",
+    "v2_percent_count",
+    "v2_question_mark_count",
+    "v2_query_param_count",
+    "v2_subdomain_count",
+    "v2_has_ip",
+    "v2_has_punycode",
+    "v2_url_entropy",
+    "v2_digit_ratio",
+    "v2_special_char_ratio",
+    "v2_registered_domain_length",
+    "v2_hostname_entropy",
+    "v2_domain_label_entropy",
+    "v2_hostname_digit_ratio",
+    "v2_hostname_hyphen_count",
+    "v2_domain_token_count",
+    "v2_auth_token_count",
+    "v2_percent_encoded_count",
+    "v2_has_userinfo",
+    "v2_has_explicit_port"
+  ],
+  "hyperparameters": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.08,
+    "max_depth": 3,
+    "max_iter": 250,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 60
+  },
+  "threshold": 0.5,
+  "source_folds": [
+    "legitphish",
+    "phiusiil",
+    "phishbd",
+    "url_phish"
+  ],
+  "candidate_label_status": "source_provided_unverified",
+  "benign_path_candidate_bias": {
+    "candidate_rows": 3108,
+    "candidate_groups": 2969,
+    "label_status": "source_provided_unverified",
+    "benign": {
+      "rows": 1427,
+      "with_path": 1233,
+      "with_path_fraction": 0.8640504555010512
+    },
+    "phish": {
+      "rows": 1681,
+      "with_path": 756,
+      "with_path_fraction": 0.4497323022010708
+    },
+    "absolute_path_fraction_gap": 0.4143181532999804,
+    "caveat": "Class/path imbalance may be a dataset shortcut, not a phishing signal. Labels remain unverified. Compare feature sets with and without direct-path features."
+  },
+  "minimum_benign_path_source_support": 100,
+  "model_artifacts_saved": false,
+  "reads_official_validation_test": false,
+  "reads_pilot_holdout_labels": false,
+  "network_requests": false,
+  "limitations": "Reused source folds and unverified labels. Sensitivity analysis only. Do not select or deploy a production model based on these results."
+}
