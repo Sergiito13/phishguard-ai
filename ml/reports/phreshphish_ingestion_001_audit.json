@@ -1,0 +1,25 @@
+{
+  "kind": "phreshphish_train_001_unverified_candidate_preparation",
+  "input_sha256": "6a4e1d9aeab37e7196aadee485e268bc8b447726a596c99841fb5407edfce442",
+  "excluded_original_and_reserved_groups": true,
+  "excluded_pilot_fit_and_holdout_groups": true,
+  "max_per_group": 10,
+  "statistics": {
+    "total": 5780,
+    "excluded_known_or_reserved_group": 2672,
+    "structurally_eligible": 3108,
+    "conflicting_label_rows": 0,
+    "duplicate_rows_dropped": 0,
+    "over_group_limit": 0,
+    "candidates": 3108,
+    "candidate_domains": 2969,
+    "benign": 1427,
+    "phish": 1681,
+    "benign_with_path": 1233,
+    "phish_with_path": 756
+  },
+  "no_urls_visited": true,
+  "label_status": "source_provided_unverified",
+  "training_performed": false,
+  "production_modified": false
+}
