@@ -1,0 +1,36 @@
+{
+  "kind": "phishguard_test_provenance_v7_static_audit",
+  "original_test_present": true,
+  "dataset_inventory": {
+    "original_test": {
+      "relative_path": "ml/data/splits/test.csv",
+      "present": true,
+      "size_bytes": 12512668
+    },
+    "v2_test": {
+      "relative_path": "ml/data/splits/v2/test.csv",
+      "present": false
+    },
+    "v3_test": {
+      "relative_path": "ml/data/splits/v3/test.csv",
+      "present": false
+    }
+  },
+  "code_reference_count": 12,
+  "code_files_with_references": 5,
+  "code_locations_scanned": [
+    "ml/src",
+    "backend/app"
+  ],
+  "test_bytes_opened": false,
+  "test_hash_computed": false,
+  "test_labels_read": false,
+  "test_predictions_computed": false,
+  "training_performed": false,
+  "production_modified": false,
+  "external_requests": false,
+  "history_examined": false,
+  "data_independence_verified": false,
+  "assessment": "A TEST file's presence and static code references do not establish that it was never used during prior experiments, that its groups are isolated, or that its labels are reliable. Inspect repository history and the original split protocol before freezing a final model candidate.",
+  "follow_up": "Preserve the original ml/data/splits/test.csv unchanged. Check code references and historical executions. Use TRAIN and previously-used VALIDATION for further development; do not use TEST metrics for tuning."
+}
