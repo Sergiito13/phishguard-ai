@@ -4,9 +4,9 @@
   "status": "unverified_candidate_staging_only",
   "inputs": [
     {
-      "name": "collected_unverified.csv",
-      "bytes": 21076,
-      "sha256": "8a47b7f25af58e2d70e1bf5aec2da0eead6f58d15d94e04bbab0c23f4f48d8b4"
+      "name": "phishtank_candidates.csv.gz",
+      "bytes": 1051111,
+      "sha256": "81ebc237db08292e8e9a8116f4f43f491893354b9234a81d4c4a5d94b0865375"
     }
   ],
   "original_inventory_groups": 407609,

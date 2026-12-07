@@ -1,3 +1,2 @@
 source_id,input_rows,accepted,invalid_provenance,invalid_label_claim,invalid_url,invalid_domain_group,existing_domain_group,duplicate_url,label_conflict,domain_cap
-mdn_docs,100,0,0,0,0,0,100,0,0,0
-python_docs,7,0,0,0,0,0,7,0,0,0
+phishtank_online_valid,42060,10988,0,0,55,0,30833,32,0,152

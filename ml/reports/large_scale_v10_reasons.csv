@@ -1,2 +1,6 @@
 reason,rows
-existing_domain_group,107
+accepted,10988
+domain_cap,152
+duplicate_url,32
+existing_domain_group,30833
+invalid_url,55

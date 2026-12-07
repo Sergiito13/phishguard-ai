@@ -1,2 +1,2 @@
 input_rows,unique_staged_urls,unique_staged_groups,staged_with_path,staged_with_query,staged_unverified_label_claims,staged_label_conflicts,original_inventory_groups,excluded_original_group_rows,duplicate_observations,domain_cap_rows,confirmed_truth_labels,training_rows_added
-107,0,0,0,0,0,0,407609,107,0,0,0,0
+42060,10988,9310,4709,827,10988,0,407609,30833,32,152,0,0
