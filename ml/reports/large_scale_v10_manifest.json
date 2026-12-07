@@ -4,13 +4,13 @@
   "status": "unverified_candidate_staging_only",
   "inputs": [
     {
-      "name": "phishtank_candidates.csv.gz",
-      "bytes": 1051111,
-      "sha256": "81ebc237db08292e8e9a8116f4f43f491893354b9234a81d4c4a5d94b0865375"
+      "name": "commoncrawl_v10c_range_candidates.csv.gz",
+      "bytes": 204315,
+      "sha256": "9a2ae8392f7f46285f24c84255a5d33f60ca2ed4f1bc606924620a8e1a09aaf0"
     }
   ],
   "original_inventory_groups": 407609,
-  "max_urls_per_domain_group": 100,
+  "max_urls_per_domain_group": 5,
   "partial_run": false,
   "storage": "ignored local SQLite; contains full candidate URLs and must never be committed",
   "no_urls_in_reports": true,

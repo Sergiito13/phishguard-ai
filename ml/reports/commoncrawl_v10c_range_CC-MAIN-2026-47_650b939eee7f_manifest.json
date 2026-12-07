@@ -1,0 +1,27 @@
+{
+  "kind": "phishguard_v10c_https_range_parquet_sample",
+  "crawl": "CC-MAIN-2026-47",
+  "sampled_shards": [
+    {
+      "shard": "part-00150-ebd47040-8725-41fa-88ce-9de90858f4f0.c000.zstd.parquet",
+      "scanned": 73285,
+      "emitted": 10000
+    }
+  ],
+  "output_sha256": "650b939eee7fb78e75c96ce71c67d11ee302323def498c88a3593eeeae2bb77a",
+  "source": "https://commoncrawl.org/url-index",
+  "rights_declaration_unverified": "Common Crawl ToU revisados; uso local para investigacion de URLs; sin redistribucion de datos",
+  "network_data_budget_bytes": 188743680,
+  "range_requests_used": 16,
+  "data_bytes_reserved": 31708415,
+  "full_parquet_shards_downloaded": false,
+  "read_parquet_row_groups_max_each": 1,
+  "index_html_candidates_are_not_benign_labels": true,
+  "labels_independently_verified": false,
+  "train_validation_test_accessed": false,
+  "model_trained": false,
+  "network_target_only": "https://data.commoncrawl.org/",
+  "no_urls_in_aggregate_reports": true,
+  "sample_not_representative_random_sample": true,
+  "note": "V10B normalization is required before V10A staging. Review cross-source domain conflicts and source-event timestamps before training."
+}

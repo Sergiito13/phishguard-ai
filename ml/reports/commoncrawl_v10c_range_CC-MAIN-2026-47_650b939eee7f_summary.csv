@@ -1,0 +1,2 @@
+crawl,scanned_rows,candidate_rows,distinct_index_registered_domains,url_with_query,index_shards_read,download_reserved_mib,max_network_mib,range_get_requests,confirmed_benign_labels,training_rows_added
+CC-MAIN-2026-47,73285,10000,2622,197,1,30.24,180.0,16,0,0

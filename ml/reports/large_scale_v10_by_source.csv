@@ -1,2 +1,2 @@
 source_id,input_rows,accepted,invalid_provenance,invalid_label_claim,invalid_url,invalid_domain_group,existing_domain_group,duplicate_url,label_conflict,domain_cap
-phishtank_online_valid,42060,10988,0,0,55,0,30833,32,0,152
+cc_2026_47,10000,9955,0,0,0,0,24,21,0,0
