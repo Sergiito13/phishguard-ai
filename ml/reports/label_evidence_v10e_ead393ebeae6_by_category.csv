@@ -1,0 +1,3 @@
+review_category,urls,distinct_groups,with_paths,with_queries,training_eligible
+provider_phishing_claim_review,11139,9310,4857,828,0
+unlabeled_review,9955,2616,9955,197,0
