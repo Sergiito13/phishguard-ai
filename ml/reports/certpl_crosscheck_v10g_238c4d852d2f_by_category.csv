@@ -1,0 +1,7 @@
+review_category,exact_hostname,subdomain_of_listed_hostname,same_registered_group,no_match,unmatchable_hostname
+provider_phishing_claim_review,1064,26,344,9701,4
+other_phishing_claim_review,0,0,0,0,0
+unlabeled_review,0,0,0,9955,0
+unlabeled_in_phishing_claim_group,0,0,0,0,0
+benign_claim_review,0,0,0,0,0
+conflicting_claims_quarantine,0,0,0,0,0
