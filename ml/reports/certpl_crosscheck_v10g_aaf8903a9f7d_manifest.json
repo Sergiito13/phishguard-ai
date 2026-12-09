@@ -1,0 +1,29 @@
+{
+  "kind": "phishguard_certpl_offline_crosscheck_v10g",
+  "schema_version": 1,
+  "source_name": "CERT Polska Warning List",
+  "source_page": "https://cert.pl/en/warning-list/",
+  "source_feed": "https://hole.cert.pl/domains/v2/domains.txt",
+  "acquisition_method": "manual_download_not_by_script",
+  "input_fingerprints": {
+    "certpl_sha256": "173c5f532ff6130a99c35bb5a800fcbaaaee3af145cb79b495d6d302fdef0b8b",
+    "v10d_sha256": "14189e10add33e3df464c9dba6e99a209b56da9a0ab0e01c9f74c10dbff52f44",
+    "v10e_sha256": "e44f0444a667ff3baeb0d3ea92267c634982aad37d0ccda9221ba87cdf5a8b89"
+  },
+  "created_at_utc": "2026-12-09T07:59:51.455510+00:00",
+  "match_semantics": {
+    "exact_hostname": "same hostname in official domain-only feed (not URL-level proof)",
+    "subdomain_of_listed_hostname": "candidate hostname child of a listed hostname (not URL-level proof)",
+    "same_registered_group": "related registered domain-group ONLY; may be shared infrastructure",
+    "unmatchable_hostname": "candidate hostname not comparable with strict CERT.PL host syntax; counted separately and not matched"
+  },
+  "no_benign_inference_from_nonmatch": true,
+  "unmatchable_candidates_never_treated_as_feed_nonmatches": true,
+  "not_independent_url_label_verification": true,
+  "no_training_promotion": true,
+  "no_network_access": true,
+  "no_train_validation_test_reads": true,
+  "no_url_or_domain_in_aggregate_reports": true,
+  "sensitive_candidate_matches_only_local": true,
+  "note": "External domain alerts are signals for review; a listing cannot prove the particular candidate URL is phishing. No match cannot prove benign."
+}
