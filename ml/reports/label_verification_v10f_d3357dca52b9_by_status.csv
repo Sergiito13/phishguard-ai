@@ -1,0 +1,9 @@
+review_status,urls
+awaiting_evidence,21190
+one_attestation,0
+corroborated_needs_adjudication,0
+insufficient_independence,0
+stale_evidence,0
+contradictory_evidence_quarantine,0
+source_conflict_quarantine,0
+group_conflict_quarantine,0

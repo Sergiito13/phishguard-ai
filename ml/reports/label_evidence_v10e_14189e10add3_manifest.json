@@ -1,0 +1,21 @@
+{
+  "kind": "phishguard_v10e_label_evidence_triage",
+  "schema_version": 1,
+  "input_database_name": "v10d_provenance_3sources.sqlite",
+  "input_database_sha256": "14189e10add33e3df464c9dba6e99a209b56da9a0ab0e01c9f74c10dbff52f44",
+  "decision_policy": "No automatic label acceptance. Provider claims remain review-only.",
+  "unlabeled_urls_are_not_benign": true,
+  "any_train_eligible": false,
+  "independent_verification_performed": false,
+  "source_rights_not_independently_verified": true,
+  "input_opened_read_only": true,
+  "no_network_requests": true,
+  "no_official_split_access": true,
+  "model_trained": false,
+  "rows_promoted_to_train": 0,
+  "urls_only_in_local_ignored_storage": true,
+  "review_queue_exported": false,
+  "review_queue_rows": 0,
+  "review_queue_never_automatically_visited": true,
+  "notes": "Local review queue is untrusted and may contain dangerous URLs. Do not open links automatically. A completed review is not itself a verified training label without evidence checks."
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "phishguard_v10f_offline_review_attestation_registry",
+  "schema_version": 1,
+  "sources": {
+    "v10d_name": "v10d_provenance_3sources.sqlite",
+    "v10e_name": "v10e_label_evidence_3sources.sqlite",
+    "v10d_sha256": "14189e10add33e3df464c9dba6e99a209b56da9a0ab0e01c9f74c10dbff52f44",
+    "v10e_sha256": "e44f0444a667ff3baeb0d3ea92267c634982aad37d0ccda9221ba87cdf5a8b89",
+    "evidence_name": null,
+    "evidence_sha256": null
+  },
+  "policy": {
+    "independent_reviewer_count": 2,
+    "distinct_reference_hosts": 2,
+    "age_window_days": 180,
+    "review_ready_is_not_approval": true
+  },
+  "all_external_evidence_is_unverified_user_attestation": true,
+  "independently_verified_labels": 0,
+  "training_eligible": 0,
+  "no_train_validation_test_access": true,
+  "no_network_requests": true,
+  "no_model_training": true,
+  "no_url_or_group_data_in_reports": true,
+  "sensitive_data_only_local_in_ignored_storage": true,
+  "notes": "Corroborated means review-ready ONLY. Two self-reported references do not establish ground truth; separate source authenticity, rights, temporal and label adjudication gates required."
+}

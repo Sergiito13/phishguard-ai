@@ -1,0 +1,4 @@
+source_id,input_rows,accepted_observation,duplicate_observation,invalid_csv_row,invalid_provenance,invalid_label_claim,invalid_url,invalid_domain_group,invalid_source_event_time,existing_domain_group
+cc_2026_47,10000,9976,0,0,0,0,0,0,0,24
+phishstats_recent,100,96,0,0,0,0,0,0,0,4
+phishtank_online_valid,42060,11151,21,0,0,0,55,0,0,30833
