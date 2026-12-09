@@ -1,0 +1,2 @@
+input_records,valid_provider_claim_urls,exact_url,same_hostname_other_url,same_registered_group_only,new_registered_group,local_matches,independently_verified_labels,training_eligible,training_rows_added
+100,100,0,2,1,97,3,0,0,0
