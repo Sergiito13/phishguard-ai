@@ -1,0 +1,40 @@
+{
+  "kind": "v17_compphish_external",
+  "source": "https://data.mendeley.com/datasets/fmbs4kp9wz/4",
+  "time_utc": "2026-12-10T16:12:02.874740+00:00",
+  "source_claimed_label_not_verified": true,
+  "source_license_according_to_provider": "CC BY 4.0; upstream attribution review required",
+  "hashes": {
+    "mapping": "e6dda6a21d925f8aba36090f295b08e9808a5dfe8dd3276bf8cd82022855f14a",
+    "baseline": "8e105680d2962f5eb6fd998a857126404e5831fae5f2c885bf8cced9fbc1a608",
+    "v16": "9034e41318f5ea498c6cdeb5dc9dc08c01c1064922c19dffa1baa689e792bf08",
+    "inventory": "e0beb08812ba93ca892d53b792c72b0fd412d218b1a7d1f43bcb41b571bd4f02",
+    "v13": "379627ff08fe22fdeb7c53d8ad180c8f13f10dd1f4d3d96a2c6c7522c1230960"
+  },
+  "counts": {
+    "input": 15358,
+    "protected_or_unresolved": 6072,
+    "bad_url": 12,
+    "duplicate": 10,
+    "class_0": 4232,
+    "class_0_groups": 4125,
+    "class_0_with_path": 409,
+    "class_1": 5032,
+    "class_1_groups": 4084,
+    "class_1_with_path": 2656,
+    "included": 9264
+  },
+  "gates": {
+    "benign_path_support": true,
+    "benign_path_fpr_down_2pp": true,
+    "recall_loss_le_0p5pp": true,
+    "f1_loss_le_0p5pp": true,
+    "fpr_not_worse_0p5pp": true
+  },
+  "passes_exploratory_gates": true,
+  "no_test_or_validation_rows_read": true,
+  "model_saved": false,
+  "production_modified": false,
+  "network_used": false,
+  "warning": "Not independent ground truth or production approval; same upstream phishing feeds may recur in original sources."
+}
