@@ -1,0 +1,2 @@
+adapter,source_id,input_rows_scanned,candidate_rows_emitted,skipped_rows,skipped_invalid_url,claimed_phishing_rows,independently_verified_labels,train_rows_added
+phishtank,phishtank_online_valid,42078,42060,18,18,42060,0,0

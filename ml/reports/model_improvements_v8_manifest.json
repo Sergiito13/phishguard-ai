@@ -1,0 +1,116 @@
+{
+  "kind": "phishguard_v8_train_only_benign_reweighting_exploration",
+  "baseline_reference": "phreshphish_train001_v5_weight_sweep_by_source.csv",
+  "baseline_reference_sha256": "652779aaa7397c53de908bfadc7c2932cd6060cce1f548b3bc83e6e7a4f3a6ed",
+  "candidate_input_sha256": "a68e8c17d71596edf13c4e3277a3dc6dbc717f844a3e01a884cca4b3e11aff08",
+  "source_input_sha256": "6a4e1d9aeab37e7196aadee485e268bc8b447726a596c99841fb5407edfce442",
+  "n_original_training_rows": 376898,
+  "n_unverified_candidate_rows": 3108,
+  "n_unverified_candidate_groups": 2969,
+  "candidate_label_provenance": "source_provided_unverified",
+  "candidate_labels_verified": false,
+  "candidate_class_path_bias": {
+    "candidate_rows": 3108,
+    "candidate_groups": 2969,
+    "label_status": "source_provided_unverified",
+    "benign": {
+      "rows": 1427,
+      "with_path": 1233,
+      "with_path_fraction": 0.8640504555010512
+    },
+    "phish": {
+      "rows": 1681,
+      "with_path": 756,
+      "with_path_fraction": 0.4497323022010708
+    },
+    "absolute_path_fraction_gap": 0.4143181532999804,
+    "caveat": "Class/path imbalance may be a dataset shortcut, not a phishing signal. Labels remain unverified. Compare feature sets with and without direct-path features."
+  },
+  "feature_names": [
+    "v2_url_length",
+    "v2_hostname_length",
+    "v2_query_length",
+    "v2_digit_count",
+    "v2_letter_count",
+    "v2_dot_count",
+    "v2_hyphen_count",
+    "v2_at_count",
+    "v2_percent_count",
+    "v2_question_mark_count",
+    "v2_query_param_count",
+    "v2_subdomain_count",
+    "v2_has_ip",
+    "v2_has_punycode",
+    "v2_url_entropy",
+    "v2_digit_ratio",
+    "v2_special_char_ratio",
+    "v2_registered_domain_length",
+    "v2_hostname_entropy",
+    "v2_domain_label_entropy",
+    "v2_hostname_digit_ratio",
+    "v2_hostname_hyphen_count",
+    "v2_domain_token_count",
+    "v2_auth_token_count",
+    "v2_percent_encoded_count",
+    "v2_has_userinfo",
+    "v2_has_explicit_port"
+  ],
+  "feature_count": 27,
+  "hyperparameters": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.08,
+    "max_depth": 3,
+    "max_iter": 250,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 60
+  },
+  "fixed_threshold": 0.5,
+  "folds": [
+    "legitphish",
+    "phiusiil",
+    "phishbd",
+    "url_phish"
+  ],
+  "interventions": [
+    {
+      "name": "A_original_0",
+      "candidate_share": 0.0,
+      "weighting": "none",
+      "factor": 1.0
+    },
+    {
+      "name": "B_phresh_1",
+      "candidate_share": 0.01,
+      "weighting": "none",
+      "factor": 1.0
+    },
+    {
+      "name": "C_phresh_1_benign_all_1p25",
+      "candidate_share": 0.01,
+      "weighting": "benign_all",
+      "factor": 1.25
+    },
+    {
+      "name": "D_phresh_1_benign_path_1p50",
+      "candidate_share": 0.01,
+      "weighting": "benign_path",
+      "factor": 1.5
+    },
+    {
+      "name": "E_phresh_1_benign_path_2p00",
+      "candidate_share": 0.01,
+      "weighting": "benign_path",
+      "factor": 2.0
+    }
+  ],
+  "candidate_share_denominator": "original TRAIN fold weight mass (pre-benign-reweight)",
+  "original_training_mass_normalized_to_baseline": true,
+  "benign_path_fpr_support_floor": 100,
+  "v5_0pct_1pct_replay_passed": true,
+  "reads_official_validation_test": false,
+  "reads_pilot_holdout_labels": false,
+  "models_persisted": false,
+  "network_requests": false,
+  "no_auto_model_promotion": true,
+  "limitations": "Repeated TRAIN-held-out source folds are exploratory, not independent. PhreshPhish labels unverified; benign-with-path training support is sparse when URL_PHISH is held out. Guardrails are exploratory and do not authorize deployment. TEST is reserved."
+}

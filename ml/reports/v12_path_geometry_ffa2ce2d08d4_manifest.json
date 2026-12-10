@@ -1,0 +1,52 @@
+{
+  "additional_features": [
+    "v12_path_share",
+    "v12_depth_density",
+    "v12_path_vs_host"
+  ],
+  "created_at_utc": "2026-12-09T13:16:52.899762+00:00",
+  "decision_threshold": 0.5,
+  "feature_counts": {
+    "control_27": 27,
+    "path_geometry_30": 30
+  },
+  "frozen_gate_thresholds": {
+    "macro_f1_loss_max": 0.005,
+    "macro_fpr_reduction_min": 0.01,
+    "macro_path_fpr_reduction_min": 0.03,
+    "macro_recall_loss_max": 0.005,
+    "url_phish_path_fpr_reduction_min": 0.03,
+    "worst_source_fpr_increase_max": 0.015,
+    "worst_source_recall_loss_max": 0.015
+  },
+  "gate_results": {
+    "eligible_path_sources": [
+      "legitphish",
+      "url_phish"
+    ],
+    "gates": {
+      "macro_f1": false,
+      "macro_fpr": false,
+      "macro_path_fpr": false,
+      "macro_recall": true,
+      "url_phish_path_fpr": false,
+      "worst_source_fpr": true,
+      "worst_source_recall": true
+    },
+    "passed_all_exploratory_gates": false
+  },
+  "input_sha256": {
+    "optimized_parameters": "02168d10b5f7368f1aaef3f13b0363e35e4ba06be8cf8d35b506ee9fd937b4a5",
+    "original_train": "4bf0d87d29829d6f4ea643af5b7c3a8efbc0712665d0e0000664b0bc2f79ef61",
+    "v2_train": "1144309bda15e176265b7aa251b222d4bc399a4624df2302755787bae6845acc"
+  },
+  "interpretation": "Exploratory TRAIN-source holdout repeated from prior development, not an independent test. Source-provided existing labels, not independently verified truth. Passing gates does NOT authorize deployment.",
+  "kind": "phishguard_v12_train_only_labeled_path_geometry",
+  "models_persisted": false,
+  "network_requests": false,
+  "new_training_samples": 0,
+  "only_aggregate_reports": true,
+  "reads_official_validation_or_test": false,
+  "uses_only_original_train_and_v2_train": true,
+  "weights_policy": "source_class"
+}

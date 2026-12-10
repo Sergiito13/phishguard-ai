@@ -1,0 +1,2 @@
+macro_f1,macro_recall,macro_fpr,worst_source_recall,worst_source_fpr,overall_f1,overall_recall,overall_fpr,overall_benign_path_count,overall_benign_path_fpr,source_groups,passes_internal_gates
+0.905187256099923,0.9535062274111895,0.06992243126146032,0.920059582919563,0.1785592932381923,0.9489300349066626,0.9592911754928786,0.05956845745458088,13553,0.0768833468604737,4,True

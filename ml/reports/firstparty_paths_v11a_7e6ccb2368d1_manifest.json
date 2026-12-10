@@ -1,0 +1,16 @@
+{
+  "kind": "phishguard_firstparty_sitemap_unlabeled_v11a",
+  "sitemap_sha256": "2b05ab4c470c032617e3b68c469aafbf809332442a11d54f7775f66798b43982",
+  "source_reference_sha256": "1c25b242049c53ca93fbc57b1f9f804505ae75dc2b8531222570d8ab7ecb4fcd",
+  "expected_host_sha256": "6d86209028fbed0eed83e8d4d7faa2f0b6b3200b6bdc37be5700c34aeed93632",
+  "rights_declaration_sha256": "6b18b758d413164501857aca39efdb05d8bf4002b7721a0b67ab445fc8b1d97a",
+  "collected_at": "2026-12-09",
+  "row_count": 6325,
+  "source_assertion": "publisher sitemap listing, NOT benign URL verification",
+  "labels": "unlabeled",
+  "network_used": false,
+  "test_validation_accessed": false,
+  "model_modified": false,
+  "candidate_urls_only_in_ignored_local_csv": true,
+  "warning": "Sitemaps do not establish benignness, availability, or permissions for training."
+}

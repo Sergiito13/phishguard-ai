@@ -1,0 +1,18 @@
+{
+  "kind": "phishguard_v10h_offline_phishstats_url_claim_crosscheck",
+  "schema_version": 1,
+  "input_filename": "phishstats_page0.json",
+  "input_sha256": "f242628a72873e34455a66bdd9d0efba3bba336af7cbd2af18d522a01b2b0d8c",
+  "v10d_sha256": "ead393ebeae6fe738cf2ee298e236bfcada6cd170644ce0f0dba10a5c69ca9c5",
+  "rights_reviewed_by_user_not_verified_by_script": true,
+  "source_event_time_preserved": true,
+  "phishstats_score_not_used_as_verified_label": true,
+  "source_independence_from_phishtank_not_established": true,
+  "phishstats_claims_not_ground_truth": true,
+  "all_url_level_data_only_in_ignored_storage": true,
+  "no_train_validation_test_access": true,
+  "no_network": true,
+  "models_trained": false,
+  "training_rows_added": 0,
+  "note": "An exact match is identical canonical URL, not independent evidence of phishing. No benign labels inferred."
+}

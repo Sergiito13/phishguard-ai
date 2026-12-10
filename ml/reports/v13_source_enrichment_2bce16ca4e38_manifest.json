@@ -1,0 +1,35 @@
+{
+  "kind": "v13_source_claimed_training_exploration",
+  "created_at_utc": "2026-12-09T15:24:52.799338+00:00",
+  "source": "https://huggingface.co/datasets/ealvaradob/phishing-dataset",
+  "source_file_sha256": "32cfba42892c915b041a3f0ca6ffd0f484b2590c4c2ca91b13d3ea1330b2c9bd",
+  "prepared_file_sha256": "379627ff08fe22fdeb7c53d8ad180c8f13f10dd1f4d3d96a2c6c7522c1230960",
+  "source_label_status": "source_provided_unverified",
+  "source_claims_verified": false,
+  "added_weight_share": 0.01,
+  "n_candidates": 15000,
+  "n_domain_groups": 11142,
+  "feature_count": 27,
+  "model_parameters": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.08,
+    "max_depth": 3,
+    "max_iter": 250,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 60
+  },
+  "decision_gates": {
+    "url_phish_path_fpr_improved_3pp": true,
+    "macro_fpr_not_worse_0p5pp": true,
+    "macro_recall_not_worse_0p5pp": true,
+    "macro_f1_not_worse_0p5pp": true,
+    "worst_source_recall_not_worse_1p5pp": true,
+    "worst_source_fpr_not_worse_2pp": true
+  },
+  "passed_exploratory_gates": true,
+  "reads_official_validation_or_test": false,
+  "model_saved": false,
+  "network_used": false,
+  "production_changed": false,
+  "warning": "TRAIN-only repeated held-out-source experiment; source labels unverified. Not independent production approval."
+}

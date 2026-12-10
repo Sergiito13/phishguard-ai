@@ -1,0 +1,10 @@
+reason,rows
+accepted_observation,21127
+duplicate_observation,21
+invalid_csv_row,0
+invalid_provenance,0
+invalid_label_claim,0
+invalid_url,55
+invalid_domain_group,0
+invalid_source_event_time,0
+existing_domain_group,30857

@@ -1,0 +1,2 @@
+candidate_urls,feed_lines,unique_listed_hosts,unique_listed_registered_groups,feed_unresolved_groups,invalid_feed_lines,duplicate_feed_lines,exact_hostname,subdomain_of_listed_hostname,same_registered_group,no_match,unmatchable_hostname,review_rows_local_only,independently_verified_labels,training_eligible,train_rows_added
+21094,130282,130282,104805,0,0,0,1064,26,344,19656,4,1434,0,0,0

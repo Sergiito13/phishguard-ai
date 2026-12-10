@@ -1,0 +1,32 @@
+{
+  "kind": "phishguard_v15_internal_saved20_test_once",
+  "created_at_utc": "2026-12-10T07:33:30.974014+00:00",
+  "model_sha256": "8e105680d2962f5eb6fd998a857126404e5831fae5f2c885bf8cced9fbc1a608",
+  "test_sha256": "4f86216eb09c3134160a32fc81a43924579d468a8bfd7c5289d59c5ac71a82ef",
+  "test_rows": 80169,
+  "test_domain_groups": 61142,
+  "train_test_val_candidate_groups_disjoint": true,
+  "predeclared_internal_thresholds": {
+    "macro_f1_min": 0.9,
+    "macro_recall_min": 0.93,
+    "macro_fpr_max": 0.09,
+    "worst_recall_min": 0.9,
+    "worst_fpr_max": 0.22,
+    "overall_benign_path_fpr_max": 0.2
+  },
+  "decisions": {
+    "macro_f1_min": true,
+    "macro_recall_min": true,
+    "macro_fpr_max": true,
+    "worst_recall_min": true,
+    "worst_fpr_max": true,
+    "overall_benign_path_fpr_max": true
+  },
+  "passes_internal_gates": true,
+  "test_historical_unused_status": "unverified",
+  "labels_independently_verified": false,
+  "production_promotion_authorized": false,
+  "no_model_trained_or_saved": true,
+  "no_network_requests": true,
+  "warning": "Internal historical TEST metrics only; source labels and TEST pristine status not independently proven. Do not tune against TEST."
+}

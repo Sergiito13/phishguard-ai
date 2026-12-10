@@ -1,0 +1,7 @@
+cohort,n,v1_20_alerts,v2_27_alerts,v1_20_alert_rate,v2_27_alert_rate,both_alert,v1_only_alert,v2_only_alert,neither_alert,median_url_length,p90_url_length,median_path_length,p90_path_length,median_path_depth,share_with_auth_tokens,interpretation
+angular,1635,1583,1629,0.96819572,0.99633028,1582,1,47,5,39.0,52.0,28.0,41.0,3.0,0.00672783,unlabeled_alerts_not_false_positives
+astro,6062,3262,1581,0.53810624,0.26080501,1359,1903,222,2578,51.0,70.0,35.0,54.0,4.0,0.01847575,unlabeled_alerts_not_false_positives
+conda,13,0,0,0.0,0.0,0,0,0,13,38.0,41.0,25.0,28.0,3.0,0.0,unlabeled_alerts_not_false_positives
+fastapi,157,13,109,0.08280255,0.69426752,13,0,96,48,43.0,53.4,23.0,33.4,2.0,0.06369427,unlabeled_alerts_not_false_positives
+pydantic,3309,3244,3252,0.9803566,0.98277425,3238,6,14,51,53.0,67.0,41.0,55.0,4.0,0.3711091,unlabeled_alerts_not_false_positives
+vite,57,57,55,1.0,0.96491228,55,2,0,0,30.0,39.0,22.0,31.0,2.0,0.0,unlabeled_alerts_not_false_positives

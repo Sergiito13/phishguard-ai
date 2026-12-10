@@ -1,0 +1,2 @@
+adapter,source_id,input_rows_scanned,candidate_rows_emitted,skipped_rows,claimed_phishing_rows,independently_verified_labels,train_rows_added
+commoncrawl,cc_2026_47,10000,10000,0,0,0,0

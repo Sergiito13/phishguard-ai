@@ -1,0 +1,120 @@
+{
+  "kind": "phishguard_train_only_feature_ensemble_v9",
+  "hypothesis": "27/25 feature predictions may have complementary cross-source errors",
+  "original_training_rows": 376898,
+  "unverified_candidate_rows": 3108,
+  "unverified_candidate_groups": 2969,
+  "candidate_label_provenance": "source_provided_unverified",
+  "candidate_sha256": "a68e8c17d71596edf13c4e3277a3dc6dbc717f844a3e01a884cca4b3e11aff08",
+  "candidate_source_sha256": "6a4e1d9aeab37e7196aadee485e268bc8b447726a596c99841fb5407edfce442",
+  "v5_reference_sha256": "652779aaa7397c53de908bfadc7c2932cd6060cce1f548b3bc83e6e7a4f3a6ed",
+  "features_27": [
+    "v2_url_length",
+    "v2_hostname_length",
+    "v2_query_length",
+    "v2_digit_count",
+    "v2_letter_count",
+    "v2_dot_count",
+    "v2_hyphen_count",
+    "v2_at_count",
+    "v2_percent_count",
+    "v2_question_mark_count",
+    "v2_query_param_count",
+    "v2_subdomain_count",
+    "v2_has_ip",
+    "v2_has_punycode",
+    "v2_url_entropy",
+    "v2_digit_ratio",
+    "v2_special_char_ratio",
+    "v2_registered_domain_length",
+    "v2_hostname_entropy",
+    "v2_domain_label_entropy",
+    "v2_hostname_digit_ratio",
+    "v2_hostname_hyphen_count",
+    "v2_domain_token_count",
+    "v2_auth_token_count",
+    "v2_percent_encoded_count",
+    "v2_has_userinfo",
+    "v2_has_explicit_port"
+  ],
+  "features_25": [
+    "v2_hostname_length",
+    "v2_query_length",
+    "v2_digit_count",
+    "v2_letter_count",
+    "v2_dot_count",
+    "v2_hyphen_count",
+    "v2_at_count",
+    "v2_percent_count",
+    "v2_question_mark_count",
+    "v2_query_param_count",
+    "v2_subdomain_count",
+    "v2_has_ip",
+    "v2_has_punycode",
+    "v2_digit_ratio",
+    "v2_special_char_ratio",
+    "v2_registered_domain_length",
+    "v2_hostname_entropy",
+    "v2_domain_label_entropy",
+    "v2_hostname_digit_ratio",
+    "v2_hostname_hyphen_count",
+    "v2_domain_token_count",
+    "v2_auth_token_count",
+    "v2_percent_encoded_count",
+    "v2_has_userinfo",
+    "v2_has_explicit_port"
+  ],
+  "hyperparameters": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.08,
+    "max_depth": 3,
+    "max_iter": 250,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 60
+  },
+  "source_folds": [
+    "legitphish",
+    "phiusiil",
+    "phishbd",
+    "url_phish"
+  ],
+  "candidate_weight_share": 0.01,
+  "fixed_threshold": 0.5,
+  "arms_frozen": [
+    {
+      "name": "B_27_phresh_1",
+      "weight_27": 1.0,
+      "weight_25": 0.0
+    },
+    {
+      "name": "C_25_phresh_1",
+      "weight_27": 0.0,
+      "weight_25": 1.0
+    },
+    {
+      "name": "D_blend_27_75_25_25",
+      "weight_27": 0.75,
+      "weight_25": 0.25
+    },
+    {
+      "name": "E_blend_27_50_25_50",
+      "weight_27": 0.5,
+      "weight_25": 0.5
+    },
+    {
+      "name": "F_blend_27_25_25_75",
+      "weight_27": 0.25,
+      "weight_25": 0.75
+    }
+  ],
+  "probabilities_calibrated": false,
+  "v5_control_replayed": true,
+  "reads_official_validation_test": false,
+  "reads_pilot_holdout_labels": false,
+  "uses_unverified_phreshphish_labels": true,
+  "models_persisted": false,
+  "network_requests": false,
+  "production_modified": false,
+  "independent_evidence": false,
+  "limitations": "Repeated source folds and unverified labels; blends are not calibrated probabilities. Do not select or deploy based on this study."
+}

@@ -1,0 +1,2 @@
+n,v1_20_alerts,v1_20_alert_rate,v2_27_alerts,v2_27_alert_rate,both_alert,v1_only_alert,v2_only_alert,neither_alert,v1_median_score,v2_median_score,cohorts,no_verified_labels,training_rows_added,input_rows,duplicates,excluded_protected,invalid_or_unresolved,v2_train_rows
+11233,8159,0.72634203,6626,0.58986914,6247,1912,379,2695,0.70602431,0.60084149,6,True,0,11233,0,0,0,376898

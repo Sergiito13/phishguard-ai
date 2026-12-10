@@ -1,0 +1,4 @@
+match_type,existing_category,urls
+new_registered_group,none,97
+same_hostname_other_url,unknown_other_url,2
+same_registered_group_only,unknown_other_url,1

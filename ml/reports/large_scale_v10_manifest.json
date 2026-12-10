@@ -1,0 +1,25 @@
+{
+  "kind": "phishguard_large_scale_v10a_candidate_staging",
+  "schema_version": 1,
+  "status": "unverified_candidate_staging_only",
+  "inputs": [
+    {
+      "name": "commoncrawl_v10c_range_candidates.csv.gz",
+      "bytes": 204315,
+      "sha256": "9a2ae8392f7f46285f24c84255a5d33f60ca2ed4f1bc606924620a8e1a09aaf0"
+    }
+  ],
+  "original_inventory_groups": 407609,
+  "max_urls_per_domain_group": 5,
+  "partial_run": false,
+  "storage": "ignored local SQLite; contains full candidate URLs and must never be committed",
+  "no_urls_in_reports": true,
+  "labels_independently_verified": false,
+  "read_train_validation_test": false,
+  "read_original_group_inventory_only": true,
+  "model_trained": false,
+  "model_deployed": false,
+  "network_requests": false,
+  "validation_note": "Input evidence/license fields are user supplied and not independently verified. Existing labels are claims, not ground truth.",
+  "next_gate": "Review dataset provenance/rights and independently verify labels before producing any training split."
+}

@@ -8,3 +8,5 @@ tldextract==5.4.0
 pytest>=8,<10
 
 scikit-learn>=1.5,<2
+# Common Crawl Parquet processing
+pyarrow>=17,<24

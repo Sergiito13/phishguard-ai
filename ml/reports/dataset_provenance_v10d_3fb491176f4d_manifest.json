@@ -1,0 +1,36 @@
+{
+  "kind": "phishguard_v10d_combined_provenance_audit",
+  "schema_version": 1,
+  "input_files": [
+    {
+      "input_name": "phishtank_candidates.csv.gz",
+      "bytes": 1051111,
+      "sha256": "81ebc237db08292e8e9a8116f4f43f491893354b9234a81d4c4a5d94b0865375"
+    },
+    {
+      "input_name": "commoncrawl_v10c_range_candidates.csv.gz",
+      "bytes": 204315,
+      "sha256": "9a2ae8392f7f46285f24c84255a5d33f60ca2ed4f1bc606924620a8e1a09aaf0"
+    },
+    {
+      "input_name": "phishstats_candidates.csv.gz",
+      "bytes": 2514,
+      "sha256": "1a1b3b320e17ec5248e5a2b60336269a4de3e7c30c0b907ba982be614552d575"
+    }
+  ],
+  "original_inventory_sha256": "e0beb08812ba93ca892d53b792c72b0fd412d218b1a7d1f43bcb41b571bd4f02",
+  "original_inventory_group_count": 407609,
+  "partial_run": false,
+  "source_event_time_retained_in_local_sqlite": true,
+  "source_reference_rights_and_claims_retained_in_local_sqlite": true,
+  "all_labels_are_source_claims": true,
+  "no_independent_truth_verification": true,
+  "commoncrawl_is_not_assumed_benign": true,
+  "no_urls_or_domain_keys_in_aggregate_reports": true,
+  "local_sqlite_must_not_be_committed": true,
+  "does_not_access_train_validation_test": true,
+  "models_trained": false,
+  "rows_promoted_to_training": 0,
+  "network_requests": false,
+  "note": "Overlaps and label contradictions reflect only input evidence. No benign/phishing label is confirmed; review rights, time validity and independent evidence before training."
+}

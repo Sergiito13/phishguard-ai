@@ -1,0 +1,41 @@
+{
+  "kind": "phishguard_model_validation_protocol_v6",
+  "status": "pre-independent-benchmark_audit_only",
+  "source_folds_previously_used_for_development": true,
+  "existing_validation_previously_used_for_development": true,
+  "phreshphish_labels_verified": false,
+  "test_split_opened": false,
+  "test_labels_read": false,
+  "production_model_modified": false,
+  "models_trained": false,
+  "network_requests": false,
+  "overlap_counts": {
+    "train_vs_validation": 0,
+    "train_vs_candidate_unverified": 0,
+    "validation_vs_candidate_unverified": 0
+  },
+  "rows": {
+    "train": 376898,
+    "validation": 86578,
+    "candidate_unverified": 3108
+  },
+  "domain_groups": {
+    "train": 285325,
+    "validation": 61142,
+    "candidate_unverified": 2969
+  },
+  "coverage_caveat": "Source memberships may overlap; source-level rows must not be added together.",
+  "sparse_path_support_threshold_rows": 100,
+  "limitations": [
+    "TRAIN/VALIDATION group isolation does not prove TEST isolation because TEST was not opened.",
+    "Existing VALIDATION and TRAIN-held-out folds have informed prior work and are not fresh independent evidence.",
+    "PhreshPhish candidate labels are unverified, and candidate fit must not be promoted automatically."
+  ],
+  "next_gate": "Prepare a NEW source/temporal independent benchmark with trusted labels and frozen provenance before model promotion.",
+  "sha256": {
+    "train": "1144309bda15e176265b7aa251b222d4bc399a4624df2302755787bae6845acc",
+    "validation": "af38c1c5662018225b38c71442b56d3ce8fc4a2935377b45202c12339509fd54",
+    "candidate_unverified": "a68e8c17d71596edf13c4e3277a3dc6dbc717f844a3e01a884cca4b3e11aff08"
+  },
+  "official_test_present_not_opened": false
+}

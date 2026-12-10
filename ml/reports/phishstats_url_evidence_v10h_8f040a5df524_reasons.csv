@@ -1,0 +1,10 @@
+reason,rows
+exact_url,0
+same_hostname_other_url,2
+same_registered_group_only,1
+new_registered_group,97
+invalid_url,0
+invalid_date,0
+invalid_record,0
+duplicate_source_url,0
+unresolved_group,0
