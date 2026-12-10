@@ -1,0 +1,7 @@
+cohort,n,saved20_alerts,candidate20_alerts,saved20_alert_rate,candidate20_alert_rate,saved_only,candidate_only,has_verified_labels
+angular,1635,1583,1561,0.96819572,0.95474006,22,0,False
+astro,6062,3262,2979,0.53810624,0.49142197,393,110,False
+conda,13,0,0,0.0,0.0,0,0,False
+fastapi,157,13,4,0.08280255,0.02547771,9,0,False
+pydantic,3309,3244,3186,0.9803566,0.96282865,58,0,False
+vite,57,57,55,1.0,0.96491228,2,0,False
