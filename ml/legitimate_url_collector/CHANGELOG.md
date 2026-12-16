@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — LUC-002 through LUC-004
+
+- Added bounded CDXJ and JSONL historical capture parsing with unverified HTTP outcomes.
+- Added atomic UTF-8 sitemap and single-member gzip parsing with strict namespace checks.
+- Added explicit-field CSV, JSON array and JSONL readers, shared source claims and typed rejection codes.
+- Extended synthetic regression coverage and staged package imports. Tranco and CLI behavior remain unchanged.
+
 ## 0.1.1 — LUC-001
 
 - Added streaming local Tranco domain observations, explicit authorization claims, bounded parsing, structured rejects and counts.

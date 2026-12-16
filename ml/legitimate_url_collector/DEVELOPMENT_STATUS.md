@@ -1,5 +1,7 @@
 # Development status
 
-LUC-001 (0.1.1) adds the local Tranco domain reader, immutable source claims and streaming outcomes and counts. Tests cover synthetic reserved examples, malformed records, bounded reads, diagnostic privacy and the LUC-000 CLI. The staged package test imports the reader and console target without building or installing a wheel.
+Version 0.2.0 covers LUC-000 through LUC-004. The module and console entry points provide help and version only. The Python API reads Tranco domains, Common Crawl historical exports, local XML or gzip sitemaps and generic CSV, JSON arrays or JSONL.
 
-The CLI remains help/version only. Other adapters, rights verification, admission, persistence, reports and export remain pending. Version 0.2.0 is reserved for the completed source adapter set.
+The standard-library suite uses synthetic data and checks staged imports without installing or building a wheel. See README.md for accepted profiles, byte limits and failure handling.
+
+LUC-005 normalization and grouping remain pending. No reader verifies entitlement, establishes legitimacy, admits observations, persists data or exports a release. Whole-import limits for streaming files and digest checks are future work.

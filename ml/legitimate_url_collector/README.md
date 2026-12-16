@@ -1,6 +1,6 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.1.1 adds a Python reader for explicitly authorized local Tranco snapshots. The CLI still provides help and version information only. The reader makes no network requests.
+Version 0.2.0 reads authorized local Tranco, Common Crawl, sitemap and generic exports. The CLI provides help and version information only. All readers operate offline.
 
 ## Domain inventory
 
@@ -27,6 +27,47 @@ Supply a stable snapshot ID (1–64 ASCII letters or digits), a retrieval date a
 Iterate directly for each row's source, one-based line and outcome (RankedDomain or Reject). The caller owns the stream. count_rows consumes the iterator once and returns parsed and rejected totals plus counts by rejection code. Missing codes count as zero.
 
 Use headerless, unquoted rank,domain records with LF or CRLF and an optional final newline. See [decisions](DECISIONS.md) for limits and normalization.
+
+## Local URL observations
+
+```python
+from datetime import date
+from io import BytesIO
+
+from legitimate_url_collector.local import LocalSource
+from legitimate_url_collector.common_crawl import read_common_crawl
+from legitimate_url_collector.sitemap import read_sitemap
+from legitimate_url_collector.exports import read_export
+
+source = LocalSource(
+    dataset_id="snapshot-2025-01", retrieved_on=date(2025, 1, 1),
+    authorization_ref="review-42-research", authorized=True, format="jsonl",
+)
+with BytesIO(b'{"url":"https://docs.example/guide"}\n') as stream:
+    row, = read_export(stream, source, url_field="url")
+    assert row.line == 1
+```
+
+Open only previously authorized local binary streams. The caller owns the stream and must establish entitlement for the intended purpose. Supply a stable, artifact-specific dataset ID and a reference to evidence covering that purpose. Both use the opaque authorization reference syntax above. These frozen claims are declarations only. Use source and one-based row position together for record identity. Preserve the selected field alongside generic import metadata.
+
+| Reader | LocalSource format | Accepted profile |
+| --- | --- | --- |
+| read_common_crawl | cdxj | Printable ASCII key, space, UTC timestamp, space, JSON object. A repeated timestamp must agree. |
+| read_common_crawl | cc-jsonl | One JSON object per line with timestamp, url and status. |
+| read_sitemap | xml or xml.gz | UTF-8 sitemap urlset, optionally one gzip member. |
+| read_export | csv | Exact unique nonblank header names, comma delimiter, double quotes with doubled escapes, single physical line per record. |
+| read_export | jsonl or json | One object per line or a single array of objects. |
+
+Captures require a calendar-valid YYYYMMDDhhmmss string, a url string and a status integer or three ASCII digits from 100 through 599. HTTP 200 remains unverified. Redirect destinations and other metadata are ignored. Generic exports require an explicit case-sensitive url_field from url, URL, original_url or page_url. Extra fields never establish labels.
+
+URLs retain their original text. The syntax screen accepts HTTP(S), ASCII hosts and Unicode paths, with an 8192-character limit. It rejects userinfo, malformed percent escapes, spaces and control characters. It performs no normalization, network lookup or admission. Queries and fragments may contain sensitive data. Use counts or rejection codes for diagnostics. Keep raw fields, serialized objects and stream contents out of logs.
+
+### Limits and failures
+
+- CSV, CDXJ and JSONL stream UTF-8 physical lines of at most 64 KiB excluding LF or CRLF. Long lines are drained. Each bad data line produces a Reject and the next line is independent. CSV headers count as line 1 and header errors abort. Multiline CSV is outside this profile. Callers must bound total streaming work.
+- JSON arrays are read in bounded chunks up to 4 MiB and decoded in memory to validate the entire document before iteration. The standard library decoder materializes the object tree, so memory can exceed the input byte size. The 50,000-item cap applies after decoding. Duplicate JSON keys at any depth invalidate the containing line or entire array. Array element shape and URL failures yield individual rejects.
+- Sitemap XML is capped at 4 MiB expanded and 1 MiB compressed, with at most 50,000 entries. The exact namespace is http://www.sitemaps.org/schemas/sitemap/0.9. Only nonempty urlset documents with url entries containing one loc and optional following lastmod are supported. Dates use YYYY-MM-DD or a full timestamp with seconds and timezone. XML comments and predefined XML escapes are allowed. DTDs, custom entities, CDATA, processing instructions, extension fields, foreign namespaces and ordinary attributes are rejected. Indexes fail with index_unsupported. No references are followed.
+- Arrays and sitemaps use one-based item ordinals in Row.line. Sitemap results are buffered until complete validation. Invalid URL text yields Reject.URL. Structural errors, bad dates, corrupt gzip and document limits abort with local.InputError carrying a Reject reason. On stream failure discard all products, including earlier streamed rows.
 
 ## Verification
 Use Python 3.11 or newer. From `ml`, run
