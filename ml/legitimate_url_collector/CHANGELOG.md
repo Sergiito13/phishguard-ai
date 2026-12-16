@@ -1,11 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 - Functional preview
 
-- Added a deterministic balanced-pilot pass and aggregate-only coverage diagnostics. The real pilot remains unvalidated.
-
-## 0.8.1 - Release review hardening
-
+- Verified a clean offline Windows installation across all eight supported local input formats, including replay and rejection of unauthorized input.
+- No third-party runtime dependencies, external acquisition, raw URL export, or TRAIN integration.
+- Added deterministic balanced-pilot selection and aggregate-only coverage reporting. The representative real-corpus pilot and independent review remain open for 1.0.
 - Reject inconsistent ready-for-review records with no known group in aggregate pilot reports.
 - Documented the CNCF metadata preflight and its coverage limitations.
 

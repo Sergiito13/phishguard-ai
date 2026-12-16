@@ -1,6 +1,16 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.8.1 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
+Version 0.8.1 is a functional preview for importing already-authorized local
+snapshots into a private SQLite ledger. It reports provisional counts only.
+
+- Takes local Tranco CSV, Common Crawl CDXJ/JSONL, XML/gzip sitemaps and CSV/JSON/JSONL exports. It does not retrieve sources or visit destinations.
+- Requires Python 3.11+ and has no third-party runtime dependencies. Offline wheel builds require pip, setuptools and wheel already installed.
+- Use only a trusted private directory. On Windows, the application does not validate or change access permissions.
+- Aggregate reports do not certify dataset rights, URL legitimacy or training eligibility. There is no raw URL export or TRAIN integration.
+
+The [verification record](docs/release-readiness.md) covers an offline
+Windows installation and all eight local formats. The real-corpus pilot
+and independent review of the trusted host remain requirements for 1.0.
 
 ## Local workflow
 
