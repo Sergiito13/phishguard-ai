@@ -1,6 +1,6 @@
 # Roadmap
 
-0.8.0 implements LUC-000 through LUC-010 offline and provides descriptive diversity reporting for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
+0.8.1 implements LUC-000 through LUC-010 offline and provides descriptive diversity reporting for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
 
 | Phase | Scope |
 | --- | --- |
@@ -16,4 +16,4 @@
 | 009 | CLI workflows, reports and explicit export |
 | 010 | Hardening, resource limits and failure tests |
 | 011 | Acquire and review diverse, explicitly authorized public data for a representative pilot |
-| 012 | Review pilot results, activate and run cross-platform CI, and independently review trusted integration for rollout before deciding on 1.0 |
+| 012 | Review pilot results, verify cross-platform CI on the candidate, and independently review trusted integration before deciding on 1.0 |

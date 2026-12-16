@@ -14,7 +14,7 @@ Check that reversing rows preserves counts and that conflicts and overflow retur
 
 ## Interfaces and boundaries
 
-The 0.8.0 CLI remains provisional. Its processing v1 and SQLite schema 1 have no
+The 0.8.1 CLI remains provisional. Its processing v1 and SQLite schema 1 have no
 pilot fields. Source declarations cannot supply trusted evidence, a checker or an
 admission result. See [architecture](../ARCHITECTURE.md).
 
@@ -22,8 +22,13 @@ Only the private offline host calls `pilot.summarize(records, limit=10000)` afte
 review. Pass one coherent batch and purpose as in-memory `PilotRecord` values.
 Use opaque 64-character lowercase hex source and group tokens, a canonical
 SHA-256 digest in the same format, a reviewed Category and the existing evidence.State.
-Use None for an unknown group and Category.UNKNOWN for uncertain sectors.
+Use `None` for an unknown group only with `State.PENDING` or `State.EXCLUDED`.
+Use `Category.UNKNOWN` for uncertain sectors.
 Token shape cannot establish provenance. Keep the host's mappings private.
+
+Consistent with `admission.assess`, every `State.READY` row requires a known
+group. A single violation raises `ValueError("invalid pilot batch")` even in
+a one-row batch. No partial summary is returned. A report grants no admission.
 
 Choose the fixed sector key by the reviewed route's primary function.
 

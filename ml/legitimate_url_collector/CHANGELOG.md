@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 - Release review hardening
+
+- Reject inconsistent ready-for-review records with no known group in aggregate pilot reports.
+- Documented the CNCF metadata preflight and its coverage limitations.
+
 ## 0.8.0 - LUC-011 diversity reporting
 
 - Added a bounded, identifier-free aggregate reviewer for private pilot hosts.

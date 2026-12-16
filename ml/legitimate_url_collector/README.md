@@ -1,6 +1,6 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.8.0 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
+Version 0.8.1 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
 
 ## Local workflow
 

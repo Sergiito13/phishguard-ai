@@ -36,8 +36,35 @@ Before private checks, use selective publisher exports and obtain a second,
 independent source of evidence for each exact route. Scaling this feed alone
 would leave the corroboration gap open.
 
+## CNCF Landscape preflight (2026-12-16)
+
+The [pinned README](https://github.com/cncf/landscape/blob/e3e5d8f500f81f53aae3e6c1dda3f3e56eab7795/README.md)
+permits reuse of [landscape.yml](https://github.com/cncf/landscape/blob/e3e5d8f500f81f53aae3e6c1dda3f3e56eab7795/landscape.yml)
+by CNCF Landscape contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Selection was limited to the first 1,000 lines and exact one-line HTTP(S)
+values of `homepage_url`, `blog_url` and `documentation_url` without queries,
+fragments or credentials. No Crunchbase data, logos or linked content were reused.
+
+| Selection | Distinct URL observations | Literal hosts |
+| --- | ---: | ---: |
+| Matching fields | 90 | 79 |
+| Internal | 29 | 24 |
+| Internal after exact host exclusions | 24 | 22 |
+
+The denylist matched only exact GitHub, GitLab, Medium, YouTube, LinkedIn
+and landscape index hosts. No registrable groups were inferred. These counts
+describe only the prefix sample and establish neither population estimates
+nor independent verification or eligibility.
+
+A separate manual public spot check of three listed paths found one
+documentation page, one redirect and one page announcing a move. These do not
+establish independently originated exact-URL evidence. The CNCF shortlist
+has had no protected inventory cross. The offline collector followed no links. A representative pilot still requires diverse,
+authorized sampling, independent corroboration for each exact route, verified
+grouping, protected inventory checks and human review.
+
 ## Remaining release criteria
 
-The CLI remains provisional. Trusted integration must stay outside source inputs. Independent rollout review must cover the grouping provider and trusted checker. The cross-platform CI ran successfully on the 0.7.0 checkpoint; check the current draft PR for the latest run.
+The CLI remains provisional. Trusted integration must stay outside source inputs. Independent rollout review must cover the grouping provider and trusted checker. The cross-platform CI ran successfully on the 0.7.0 and 0.8.0 checkpoints; check the current draft PR for the latest run.
 
 Two samples cannot establish acquisition scale or rights for new data. A representative pilot still requires diverse, authorized acquisition and review before any 1.0 decision.

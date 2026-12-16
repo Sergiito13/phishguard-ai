@@ -72,6 +72,7 @@ def summarize(records: Iterable[PilotRecord], *, limit: int = 10_000) -> Summary
         if (rows > limit or type(record) is not PilotRecord
                 or not is_digest(record.source) or not is_digest(record.canonical_digest)
                 or (record.group is not None and not is_digest(record.group))
+                or (record.group is None and record.state is State.READY)
                 or type(record.category) is not Category or type(record.state) is not State):
             raise ValueError("invalid pilot batch")
 

@@ -63,8 +63,27 @@ class PilotTests(unittest.TestCase):
             for order in permutations(rows):
                 self.assertEqual(summarize(order), expected)
 
+    def test_ready_without_group_rejects_entire_batch(self):
+        invalid = replace(BASE, canonical_digest="d" * 64, group=None)
+        for rows in ([invalid], [BASE, invalid], [invalid, BASE]):
+            with self.assertRaisesRegex(ValueError, "^invalid pilot batch$"):
+                summarize(iter(rows))
+
+    def test_known_ready_and_unknown_pending_or_excluded(self):
+        result = summarize([
+            BASE,
+            replace(BASE, canonical_digest="d" * 64, group=None, state=State.PENDING),
+            replace(BASE, canonical_digest="e" * 64, group=None, state=State.EXCLUDED),
+        ])
+        self.assertEqual(result.by_state, {State.READY: 1, State.PENDING: 1, State.EXCLUDED: 1})
+        self.assertEqual((result.rows, result.unknown_group_rows, result.distinct_groups), (3, 2, 1))
+
     def test_conflicts_abort_both_orders(self):
-        for other in (replace(BASE, group=None), replace(BASE, group="d" * 64),
+        pending = replace(BASE, state=State.PENDING)
+        for order in permutations([pending, replace(pending, group=None)]):
+            with self.assertRaisesRegex(ValueError, "^invalid pilot batch$"):
+                summarize(order)
+        for other in (replace(BASE, group="d" * 64),
                       replace(BASE, state=State.PENDING)):
             for order in permutations([BASE, other]):
                 with self.assertRaisesRegex(ValueError, "^invalid pilot batch$"):
