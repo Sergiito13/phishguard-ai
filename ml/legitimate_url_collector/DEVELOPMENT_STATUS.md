@@ -1,7 +1,14 @@
 # Development status
 
-Version 0.4.0 covers LUC-000 through LUC-007. The module and console entry points provide help and version only. The Python API reads Tranco domains, Common Crawl historical exports, local XML or gzip sitemaps and generic CSV, JSON arrays or JSONL.
+Version 0.6.0 covers LUC-000 through LUC-010. The offline CLI initializes a private store, imports one declared local inventory at a time and reports or exports provisional totals. See README.md for commands and ARCHITECTURE.md for trust limits.
 
-The standard-library suite uses synthetic data and checks staged imports without installing or building a wheel. See README.md for accepted profiles, byte limits and failure handling.
+Local verification uses synthetic fixtures and bundled Python 3.12.14 on Windows. Run from ml with these commands.
 
-Processing, independent evidence review and the receipt boundary have synthetic coverage only. No calibrated suffix provider or protected inventory checker is bundled. No real inventory integration has been verified. No reader verifies entitlement, establishes legitimacy, admits observations, persists data or exports a release. Whole-import limits for streaming files and digest checks are future work.
+```sh
+python -B -E -S -m unittest discover -s legitimate_url_collector/tests -v
+python -B -E -S -m legitimate_url_collector.benchmark
+```
+
+The benchmark verifies 15,000 rows without a timing threshold. The proposed [Ubuntu and Windows workflow](docs/proposed-luc.yml) targets develop and main pushes and pull requests touching this package. It awaits root review and installation. GitHub Actions has not run.
+
+LUC-011 remains pending. No real data pilot, calibrated grouping provider, trusted cross-checker, raw export, training or release integration has been validated or enabled.

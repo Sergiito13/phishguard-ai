@@ -53,11 +53,14 @@ class InputError(ValueError):
 def read(stream: BinaryIO, size: int, *, line=False) -> bytes:
     try:
         block = stream.readline(size) if line else stream.read(size)
-    except (OSError, ValueError, EOFError):
-        raise OSError("inventory read failed") from None
-    if not isinstance(block, bytes) or len(block) > size:
-        raise TypeError("bounded binary stream required")
-    return block
+    except Exception:
+        pass
+    else:
+        if not isinstance(block, bytes) or len(block) > size:
+            raise TypeError("bounded binary stream required")
+        return block
+    # Raising outside the handler also drops sensitive exception context.
+    raise OSError("inventory read failed")
 
 
 def lines(stream: BinaryIO):

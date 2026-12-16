@@ -1,6 +1,38 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.4.0 reads authorized local Tranco, Common Crawl, sitemap and generic exports. The CLI provides help and version information only. All readers operate offline.
+Version 0.6.0 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
+
+## Local workflow
+
+From ml with Python 3.11 or newer, use absolute paths on a trusted local volume. Prepare an empty private store outside all checkouts. On POSIX use an owner-only directory (0700). On Windows arrange private permissions beforehand. LUC neither verifies nor changes Windows ACLs. Keep inputs stable and separate from the store. Do not use shared, synced or network mounts, links or untrusted parent directories.
+
+Example declaration for a synthetic JSONL file containing one line `{"url":"https://docs.example/guide"}` follows. Replace the illustrative paths with local paths, including a drive letter on Windows.
+
+```json
+{
+  "dataset_id": "Synthetic1",
+  "retrieved_on": "2025-01-01",
+  "authorization_ref": "fixture-only",
+  "authorized": true,
+  "format": "jsonl",
+  "url_field": "url"
+}
+```
+
+```sh
+python -m legitimate_url_collector init --store /private/luc
+python -m legitimate_url_collector import --store /private/luc --config /private/source.json --input /private/sample.jsonl
+python -m legitimate_url_collector report --store /private/luc
+python -m legitimate_url_collector export --store /private/luc
+```
+
+The UTF-8 declaration is capped at 16 KiB. All shown keys are required for csv, json and jsonl. Omit url_field for tranco, cdxj, cc-jsonl, xml and xml.gz. For tranco use the list ID as dataset_id. Dates must use YYYY-MM-DD. Unknown or repeated keys fail. Use opaque references and establish permission for processing and aggregate reporting independently. Never include credentials.
+
+Each dataset ID names one immutable snapshot within the store. Replay the full command after interruption. Identical replay contributes once. Changed bytes, declaration, protocol or counts under that ID fail. A distinct authorized ID counts separately even for identical bytes. Keep the generated local.key private alongside luc.sqlite. Loss of the key prevents verification. Never replace it to recover an existing ledger. If first-time initialization fails, inspect the directory and initialize a fresh empty one.
+
+Each import has a 16 MiB input cap, 100,000 data rows and 50,000 distinct identities. Each rejected or unsupported record consumes a row and a distinct slot. CSV headers consume bytes only. Reader limits below still apply. Fatal failures discard the import. Exit codes are 0 for success, 1 for operation failure, 2 for usage and 130 for interruption. Check report if output failed near commit.
+
+The report and explicit JSON export to stdout sum committed snapshots. Rows equal parsed plus rejected. Parsed equals unsupported plus duplicates plus pending. Pending counts the first supported canonical URL or lowercased domain per snapshot. Rank extrema cover parsed Tranco rows only. No category input is defined. These counts establish neither diversity nor legitimacy. See [architecture](ARCHITECTURE.md) for what the ledger can verify.
 
 ## Domain inventory
 

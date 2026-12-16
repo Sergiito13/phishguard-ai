@@ -29,3 +29,11 @@ Preserve physical order and every duplicate rank or domain. Later grouping requi
 5. Lowercase ASCII domains without trimming. Require 2 or more labels of 1–63 letters, digits or hyphens, no leading or trailing hyphens, at most 253 bytes total and an alphabetic final label. Reject trailing dots. Reject both Unicode and xn-- labels until an IDNA policy is selected. This checks syntax only and performs no DNS or public suffix lookup.
 
 The caller supplies stable IDs. The reader rejects common moving aliases (latest, current, today, default) but cannot authenticate a snapshot offline.
+
+## LUC-008 through LUC-010
+
+Store a sealed aggregate per artifact. Avoid a persistent per-row index because the current workflow has no authorized row-level output. Use keyed canonical identities for bounded in-memory deduplication. Charge unkeyable rows individually so malformed data cannot bypass the distinct budget. Preserve rank extrema only where the reader provides rank.
+
+Use whole-snapshot retry under a single SQLite write lock. This trades concurrent availability for simple recovery and keeps incomplete counts invisible. Require identical replay for a given dataset ID. Keep the local integrity key independent of any future admission verifier.
+
+Keep operational output to fixed messages and numeric aggregates. The CLI accepts no plugin, checker, receipt, eligibility field or output path. Handle redirected output as private data.

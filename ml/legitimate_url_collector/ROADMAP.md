@@ -1,6 +1,6 @@
 # Roadmap
 
-0.4.0 implements LUC-000 through LUC-007 offline. LUC-008 is next. Independently validate the grouping provider and trusted checker before operational use.
+0.6.0 implements LUC-000 through LUC-010 offline. LUC-011 remains gated on review. Independently validate the grouping provider and trusted checker before operational use.
 
 | Phase | Scope |
 | --- | --- |

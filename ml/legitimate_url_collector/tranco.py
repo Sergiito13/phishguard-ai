@@ -7,6 +7,7 @@ from datetime import date
 from typing import BinaryIO, Literal
 
 from .inventory import Reject, Row
+from .local import read
 
 MAX_ROW_BYTES = 1024
 _LABEL = re.compile(rb"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
@@ -66,23 +67,18 @@ def read_tranco(stream: BinaryIO, source: TrancoSource) -> Iterator[Row[TrancoSo
         raise TypeError("Tranco source required")
     line = 0
     while True:
-        try:
-            # Leave space for CRLF and drain long records without retaining them.
-            chunk = stream.readline(MAX_ROW_BYTES + 2)
-            if not isinstance(chunk, bytes):
-                raise TypeError("binary stream required")
-            if not chunk:
-                return
-            line += 1
-            ending = b"\r\n" if chunk.endswith(b"\r\n") else b"\n"
-            payload = chunk.removesuffix(ending)
-            outcome: RankedDomain | Reject
-            if len(payload) > MAX_ROW_BYTES:
-                while chunk and not chunk.endswith(b"\n"):
-                    chunk = stream.readline(MAX_ROW_BYTES + 2)
-                outcome = Reject.OVERSIZED
-            else:
-                outcome = _parse(payload)
-        except (OSError, ValueError):
-            raise OSError("inventory read failed") from None
+        # Leave space for CRLF and drain long records without retaining them.
+        chunk = read(stream, MAX_ROW_BYTES + 2, line=True)
+        if not chunk:
+            return
+        line += 1
+        ending = b"\r\n" if chunk.endswith(b"\r\n") else b"\n"
+        payload = chunk.removesuffix(ending)
+        outcome: RankedDomain | Reject
+        if len(payload) > MAX_ROW_BYTES:
+            while chunk and not chunk.endswith(b"\n"):
+                chunk = read(stream, MAX_ROW_BYTES + 2, line=True)
+            outcome = Reject.OVERSIZED
+        else:
+            outcome = _parse(payload)
         yield Row(source, line, outcome)

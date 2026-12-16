@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — LUC-008 through LUC-010
+
+- Added local sealed SQLite manifests with atomic replay and recovery.
+- Connected all local readers to provisional CLI import, reporting and aggregate JSON export.
+- Added whole-import budgets, failure and privacy checks, a synthetic benchmark and an unrun CI proposal.
+
 ## 0.4.0 â€” LUC-005 through LUC-007
 
 - Added conservative observation keys, bounded deduplication and a pinned offline grouping interface.

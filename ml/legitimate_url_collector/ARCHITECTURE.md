@@ -2,7 +2,7 @@
 
 ## Foundation
 
-`__init__.py` exposes the version. `__main__.py` delegates to `cli.main`, also the installed console target. Argument errors omit user input. LUC-001 through LUC-004 supply local readers. Digest verification, whole-import controls, operational checker integration and storage remain future work.
+`__init__.py` exposes the version. `__main__.py` delegates to `cli.main`, also the installed console target. Argument errors omit user input. LUC-001 through LUC-004 supply local readers. operations.py binds declarations to readers. persistence.py owns the private SQLite ledger. No live checker is connected.
 
 ## Local input and provenance
 
@@ -10,9 +10,9 @@ The Tranco reader in tranco.py yields shared generic Row values from inventory.p
 
 The shared local.py controls bind each new reader to a declared format and opaque dataset and purpose references. Lines stream independently. Arrays and sitemap documents are bounded in memory. Document failures raise InputError before any rows escape. Row.line identifies an ordinal for those two formats. See README.md for limits.
 
-For future imports, record the exact source, snapshot, artifact digest, record position and applicable rights evidence, including permitted use and expiry. Preserve all source links when keys deduplicate. A domain observation cannot establish an observed URL.
+One import holds a BEGIN IMMEDIATE transaction through bounded consumption, EOF, sealing and commit. Streaming readers retain one row at a time plus an in-memory set of keyed canonical identities. Array and XML readers keep their existing document bounds. Gzip uses absolute compressed and expanded caps without a ratio heuristic. No links are followed. A fatal error rolls back. SQLite rollback journals recover interrupted writes. Concurrent writers and reports wait up to one second for the lock before failing.
 
-Future whole-import controls should bound input bytes, expanded bytes, compression ratio, record count, record size and XML depth. Enforce limits during streaming. Reject unsafe XML declarations, DTDs, entity expansion and external resolution. Never follow sitemap links. Fail the import on malformed or truncated input or exceeded limits.
+The CLI cannot supply independent evidence, authenticated coverage or a bound row checker. It stops at State.PENDING and never constructs synthetic admission requests. Domains remain domains. A future release workflow needs separately authorized row provenance and fresh rights and admission checks.
 
 ## Eligibility and admission
 
@@ -30,6 +30,10 @@ admission.assess accepts UTF-8 bytes up to 16 KiB. It rejects duplicate keys, re
 
 Only the trusted host may inject the checker. It must authenticate the record result against its own current inventory, validate membership and the complete Request, and return Decision with that same request and two explicit booleans. Request binds the opaque ID, exact UTF-8 SHA-256, canonical and group hashes, evidence snapshot hash, purpose, all live bindings and receipt MAC. The snapshot hashes sorted compact ASCII JSON of dataclass fields with ISO datetime strings. No raw rows cross this boundary. A callback echoing the request without checking it provides no authentication. Never accept a callback from a source or deserialize a claimed decision as trusted. Missing integration stays pending. READY means ready for human review only.
 
-## Storage and release
+## Storage and recovery
 
-Commit SQLite batches with their checkpoints atomically. Roll back interrupted work and resume idempotently only against the same source digest and processing versions. Keep raw sensitive URLs out of logs, errors and reports. Use counts and opaque record identifiers. Export only on explicit request after rechecking current rights and admission evidence for the exact output. Publish completed output atomically.
+Schema 1 uses the LUC1 application ID, an owner proof, foreign keys and one manifest per keyed dataset ID. The protocol binds provisional processing v1 and the receipt schema identifier. Bump the protocol when counting semantics change. The manifest contains format, protocol, byte length, keyed digest of the consumed bytes (compressed for gzip), keyed binding of all parsed declaration fields and aggregate decisions. Domain-separated HMAC-SHA256 tags use a random 32-byte local key outside SQLite. The seal covers the source token and deterministic manifest JSON. Reports verify seals before returning totals. No raw fields, row hashes, paths, dates, claims, receipts or protected inventory values are persisted in the ledger.
+
+This detects mismatched replay and changed manifests. It cannot verify the historical origin, authorization, truth or completeness of a snapshot, reconstruct per-row lineage, detect deleted manifests or prevent rollback of a whole store. A party controlling the key can forge entries. Counts are readable and small groups may be sensitive. The store is neither encrypted nor a remote trust anchor.
+
+Use a dedicated preprotected directory. Absolute regular-file and component checks reject links, Windows reparse points, UNC paths and non-fixed Windows drives. The application rejects unrelated SQLite headers and unexpected schema or directory entries. These checks assume trusted directories and stable files. They cannot detect every remote mount or defend against concurrent filesystem replacement by a privileged or same-user actor. No automatic migration or repair is performed.
