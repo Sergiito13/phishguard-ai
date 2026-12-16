@@ -1,6 +1,6 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.2.0 reads authorized local Tranco, Common Crawl, sitemap and generic exports. The CLI provides help and version information only. All readers operate offline.
+Version 0.4.0 reads authorized local Tranco, Common Crawl, sitemap and generic exports. The CLI provides help and version information only. All readers operate offline.
 
 ## Domain inventory
 
@@ -66,8 +66,31 @@ URLs retain their original text. The syntax screen accepts HTTP(S), ASCII hosts 
 
 - CSV, CDXJ and JSONL stream UTF-8 physical lines of at most 64 KiB excluding LF or CRLF. Long lines are drained. Each bad data line produces a Reject and the next line is independent. CSV headers count as line 1 and header errors abort. Multiline CSV is outside this profile. Callers must bound total streaming work.
 - JSON arrays are read in bounded chunks up to 4 MiB and decoded in memory to validate the entire document before iteration. The standard library decoder materializes the object tree, so memory can exceed the input byte size. The 50,000-item cap applies after decoding. Duplicate JSON keys at any depth invalidate the containing line or entire array. Array element shape and URL failures yield individual rejects.
-- Sitemap XML is capped at 4 MiB expanded and 1 MiB compressed, with at most 50,000 entries. The exact namespace is http://www.sitemaps.org/schemas/sitemap/0.9. Only nonempty urlset documents with url entries containing one loc and optional following lastmod are supported. Dates use YYYY-MM-DD or a full timestamp with seconds and timezone. XML comments and predefined XML escapes are allowed. DTDs, custom entities, CDATA, processing instructions, extension fields, foreign namespaces and ordinary attributes are rejected. Indexes fail with index_unsupported. No references are followed.
+- Sitemap XML is capped at 4 MiB expanded and 1 MiB compressed, with at most 50,000 entries. The exact namespace is http://www.sitemaps.org/schemas/sitemap/0.9. Only nonempty urlset documents with url entries containing one loc and optional lastmod, changefreq and priority in that order, each at most once are supported. Dates use YYYY-MM-DD or a full timestamp with seconds and timezone. XML comments and predefined XML escapes are allowed. DTDs, custom entities, CDATA, processing instructions, extension fields, foreign namespaces and ordinary attributes are rejected. Indexes fail with index_unsupported. No references are followed.
 - Arrays and sitemaps use one-based item ordinals in Row.line. Sitemap results are buffered until complete validation. Invalid URL text yields Reject.URL. Structural errors, bad dates, corrupt gzip and document limits abort with local.InputError carrying a Reject reason. On stream failure discard all products, including earlier streamed rows.
+
+## Processing and review
+
+```python
+from legitimate_url_collector.processing import normalize, unique
+from legitimate_url_collector.evidence import Evidence, Purpose, State, review
+from datetime import datetime, timezone
+
+row = normalize("HTTPS://Docs.Example:443/A//%2f")
+assert row.canonical == "https://docs.example/A//%2f"
+assert row.original is None and row.group is None
+assert list(unique([row, row], by="exact", limit=100)) == [row]
+now = datetime.now(timezone.utc).replace(microsecond=0)
+assert review(Evidence(row.exact), row.exact, Purpose.EVALUATION, now).state is State.PENDING
+```
+
+Only pass retain=True with explicit authorization to retain the observed string. Canonical text can also be sensitive. Never log or serialize observations for diagnostics. Processing rejects query and fragment delimiters including empty ones, ambiguous ports, local names, IPs, IDNA labels and encoded ASCII controls. It preserves empty paths, dot segments, slash runs and escape spelling. Use domain_key for standalone ASCII domains. Never manufacture URLs from domains.
+
+unique retains up to limit distinct exact SHA-256 keys or canonical strings (by="canonical"). It yields the first row per key in order. Preserve provenance separately before filtering. Discard partial output on OverflowError. Supply Provider("tldextract==5.4.0/offline/private", fingerprint, lookup) and independently pinned expected_grouping only after offline calibration. lookup takes a lowercase host and returns the authoritative registrable domain or None.
+
+Trusted reviewers supply Evidence keyed to row.exact with individual Finding values (opaque reference, UTC observation and exclusive expiry at second precision, affirmative boolean). Permissions require access plus the exact requested use. Inspect Review.missing and Review.denied. Access, private evaluation, private training, redistribution and model publication are distinct. Only the two private purposes can reach the admission bridge.
+
+Call admission.assess(receipt_bytes, key=key, live=bindings, now=now, record_id=opaque_id, row=row, evidence=evidence, purpose=Purpose.EVALUATION, checker=trusted_checker) only inside the trusted host described in [architecture](ARCHITECTURE.md). No signing utility, live checker or inventory is provided.
 
 ## Verification
 Use Python 3.11 or newer. From `ml`, run

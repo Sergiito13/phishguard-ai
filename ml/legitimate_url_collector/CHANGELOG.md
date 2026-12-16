@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — LUC-005 through LUC-007
+
+- Added conservative observation keys, bounded deduplication and a pinned offline grouping interface.
+- Added purpose-specific evidence review and aggregate receipt verification with a trusted per-record checker interface. Real integration remains unverified.
+- Validate and ignore optional sitemap changefreq and priority fields.
+
 ## 0.2.0 — LUC-002 through LUC-004
 
 - Added bounded CDXJ and JSONL historical capture parsing with unverified HTTP outcomes.

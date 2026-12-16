@@ -12,6 +12,12 @@ Mapping the package name to the project root lets Python discover it directly fr
 
 Reuse shared PhishGuard admission through a narrow optional adapter when available. Assume no experimental V21 implementation in develop. Keep private reference data outside Git and the collector. Without verified evidence, admission stays closed.
 
+## LUC-005 through LUC-007
+
+Keep exact observation identity separate from canonical identity. Require a host-supplied offline provider calibrated against PhishGuard tldextract 5.4.0 with private suffixes enabled. Matching version and fingerprint are configuration checks only. LUC neither detects the installed version nor establishes equivalence. There is no suffix heuristic.
+
+V21.4.1 review requires exact publication, identified operator, legitimate function, independent lineage, privacy and affirmative current rights. Reviewers establish those facts outside the readers. Each permission is independent. A receipt authenticates aggregate coverage only. Separate trusted row decisions are mandatory and no automatic verified label exists.
+
 ## LUC-001 input policy
 
 Preserve physical order and every duplicate rank or domain. Later grouping requires its own policy. Report one rejection per line in this precedence order.
