@@ -58,8 +58,17 @@ nor independent verification or eligibility.
 
 A separate manual public spot check of three listed paths found one
 documentation page, one redirect and one page announcing a move. These do not
-establish independently originated exact-URL evidence. The CNCF shortlist
-has had no protected inventory cross. The offline collector followed no links. A representative pilot still requires diverse,
+establish independently originated exact-URL evidence. The offline collector
+followed no links.
+
+The two stale observations were dropped before a hash-only offline precheck.
+All 22 remaining observations had canonical parity and spanned 20 PhishGuard
+groups. The precheck covered 13 protected inventories, including 9 scopes
+using authorized group quarantine rather than complete exact-key coverage.
+Six rows matched by exact URL or group; there were no opposite-label or
+review-flag hits. The remaining 16 rows across 15 groups stay provisional:
+no observed overlap is not positive evidence of legitimacy. No row was
+admitted, no protected data was disclosed or changed, and TRAIN was unchanged. A representative pilot still requires diverse,
 authorized sampling, independent corroboration for each exact route, verified
 grouping, protected inventory checks and human review.
 
