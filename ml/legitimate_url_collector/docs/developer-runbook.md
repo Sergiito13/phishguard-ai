@@ -6,11 +6,16 @@ From ml with Python 3.11 or newer, run the focused tests and then discovery.
 
 ```sh
 python -B -E -S -m unittest discover -s legitimate_url_collector/tests -p test_pilot.py -v
+python -B -E -S -m unittest legitimate_url_collector.tests.test_pilot_contract -v
 python -B -E -S -m unittest discover -s legitimate_url_collector/tests -v
 ```
 
 Use synthetic fixtures only. No installation, network, real receipt or inventory is needed.
 Check that reversing rows preserves counts and that conflicts and overflow return no partial summary.
+
+The LUC-012 synthetic JSONL-to-summary test verifies contract integration only.
+READY means human review only. The test establishes neither rollout sign-off
+nor eligibility of actual data.
 
 ## Interfaces and boundaries
 
