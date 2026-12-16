@@ -39,6 +39,19 @@ class SitemapTests(unittest.TestCase):
             self.assertEqual(result[0].outcome.lastmod, "2024-02-29")
             self.assertEqual(result[0].source.dataset_id, SOURCE.dataset_id)
 
+    def test_optional_fields(self):
+        def with_fields(extra):
+            return doc(ENTRY.replace("</url>", extra + "</url>"))
+
+        freq = "<changefreq>weekly</changefreq>"
+        priority = "<priority>0.75</priority>"
+        for fields in (freq, priority, freq + priority, "<priority>1.0</priority>"):
+            self.assertEqual(parse(with_fields(fields)), parse(doc()))
+        for fields in (freq * 2, priority * 2, priority + freq, "<changefreq>often</changefreq>",
+                       "<priority>1.01</priority>", "<priority>NaN</priority>",
+                       "<priority>1e0</priority>", "<priority>-0.1</priority>"):
+            self.fails(with_fields(fields))
+
     def test_namespace(self):
         data = f'<s:urlset xmlns:s="{NS}"><s:url><s:loc>https://a.example</s:loc></s:url></s:urlset>'
         self.assertIsNone(parse(data.encode())[0].outcome.lastmod)

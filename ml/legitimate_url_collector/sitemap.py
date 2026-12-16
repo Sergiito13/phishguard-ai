@@ -11,6 +11,7 @@ from .inventory import Reject, Row
 from .local import DOCUMENT_BYTES, RECORDS, InputError, LocalSource, document, require, valid_url
 
 COMPRESSED_BYTES = 1024 * 1024
+ORDER = ("loc", "lastmod", "changefreq", "priority")
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
@@ -91,7 +92,8 @@ def read_sitemap(stream: BinaryIO, source: LocalSource) -> tuple[Row[LocalSource
                 raise InputError(Reject.RECORD_LIMIT)
             fields.clear()
         elif stack == ["urlset", "url"]:
-            if tag != ("lastmod" if fields else "loc") or tag in fields:
+            if (tag not in ORDER or (not fields and tag != "loc")
+                    or (fields and ORDER.index(tag) <= ORDER.index(next(reversed(fields))))):
                 _invalid()
             chunks.clear()
         else:
@@ -106,10 +108,16 @@ def read_sitemap(stream: BinaryIO, source: LocalSource) -> tuple[Row[LocalSource
 
     def end(name):
         tag = stack.pop()
-        if tag in ("loc", "lastmod"):
+        if tag in ORDER:
             value = "".join(chunks)
             if tag == "lastmod":
                 _date(value)
+            elif tag == "changefreq":
+                if value not in ("always", "hourly", "daily", "weekly", "monthly", "yearly", "never"):
+                    _invalid()
+            elif tag == "priority":
+                if not re.fullmatch(r"[+]?(?:0*1(?:\.0*)?|0+(?:\.[0-9]*)?|\.[0-9]+)|-0+(?:\.0*)?", value.strip(" \t\r\n")):
+                    _invalid()
             fields[tag] = value
         elif tag == "url":
             if "loc" not in fields:
