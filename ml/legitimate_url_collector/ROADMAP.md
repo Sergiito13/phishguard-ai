@@ -1,6 +1,6 @@
 # Roadmap
 
-Only LUC-000 is implemented.
+LUC-000 and LUC-001 are complete through 0.1.1. Reserve 0.2.0 for the completed source adapter set through LUC-004.
 
 | Phase | Scope |
 | --- | --- |

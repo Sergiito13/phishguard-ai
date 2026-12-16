@@ -1,5 +1,5 @@
 # Development status
 
-LUC-000 implements the package and CLI shell. The smoke suite checks source invocation, help, version, invalid input and a staged package import using the console entry point. Staging does not validate wheel construction or installation.
+LUC-001 (0.1.1) adds the local Tranco domain reader, immutable source claims and streaming outcomes and counts. Tests cover synthetic reserved examples, malformed records, bounded reads, diagnostic privacy and the LUC-000 CLI. The staged package test imports the reader and console target without building or installing a wheel.
 
-No readers, admission integration, persistence, reports or export exist yet. LUC-001 starts with a local Tranco snapshot and synthetic fixtures using reserved example domains. No real inventory is needed for foundation tests.
+The CLI remains help/version only. Other adapters, rights verification, admission, persistence, reports and export remain pending. Version 0.2.0 is reserved for the completed source adapter set.

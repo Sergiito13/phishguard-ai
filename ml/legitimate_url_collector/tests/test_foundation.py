@@ -25,7 +25,7 @@ class FoundationTests(unittest.TestCase):
     def test_module_version_from_ml(self):
         result = run_python(ROOT.parent, "-m", PACKAGE, "--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, f"{COMMAND} 0.1.0\n")
+        self.assertEqual(result.stdout, f"{COMMAND} 0.1.1\n")
         self.assertEqual(result.stderr, "")
 
     def test_default_and_explicit_help(self):
@@ -47,7 +47,7 @@ class FoundationTests(unittest.TestCase):
         project = config["project"]
         self.assertEqual(project["requires-python"], ">=3.11")
         self.assertEqual(project["dependencies"], [])
-        self.assertEqual(project["version"], "0.1.0")
+        self.assertEqual(project["version"], "0.1.1")
         layout = config["tool"]["setuptools"]
         self.assertEqual(layout["packages"], [PACKAGE])
         source = ROOT / layout["package-dir"][PACKAGE]
@@ -59,7 +59,7 @@ class FoundationTests(unittest.TestCase):
             for path in source.glob("*.py"):
                 shutil.copyfile(path, target / path.name)
             result = run_python(
-                stage, "-c", f"from {module} import {function}; raise SystemExit({function}())",
+                stage, "-c", f"from legitimate_url_collector.tranco import read_tranco; from {module} import {function}; raise SystemExit({function}())",
                 "--version",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
