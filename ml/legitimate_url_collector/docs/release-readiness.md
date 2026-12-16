@@ -25,6 +25,25 @@ The 65 passing local tests and offline Windows installed-wheel roundtrip were
 verified on the preceding 0.8.1 code. They do not establish a separate installation
 of `40ead268` or validate a future candidate.
 
+## Functional local importer checkpoint
+
+On 16 December 2026, Windows with Python 3.12.14 passed all 73 local tests at
+local commit `6364bc1` (same tree as GitHub commit `928c541`). The
+[matching CI run](https://github.com/Sergiito13/phishguard-ai/actions/runs/49813739510)
+passed all four Windows/Ubuntu and Python 3.11/3.12 jobs.
+
+An archive of that exact code built and installed the 0.8.1 wheel offline.
+From outside the checkout, the installed CLI imported one synthetic row
+in each of CSV, JSON, JSONL, XML sitemap, gzip sitemap, Tranco CSV,
+Common Crawl JSONL and CDXJ. Replaying all eight snapshots left totals
+unchanged: eight snapshots, eight provisional rows and no rejected rows.
+An unauthorized declaration was rejected without changing the existing
+ledger. Aggregate export did not include the synthetic URL.
+
+This completes the functional local-importer verification for 0.8.1.
+It does not count towards the representative pilot, independent host
+review or 1.0 release gates. No private inputs, inventories or TRAIN
+were used in this verification.
 ## Reproduce the offline installed CLI check
 
 Use Python 3.11+ with pip, setuptools >=64 and wheel already available locally.
