@@ -13,6 +13,17 @@ class Reject(StrEnum):
     FIELD_COUNT = "field_count"
     RANK = "rank"
     DOMAIN = "domain"
+    FORMAT = "format"
+    ENCODING = "encoding"
+    DUPLICATE_KEY = "duplicate_key"
+    URL = "url"
+    TIMESTAMP = "timestamp"
+    STATUS = "status"
+    HEADER = "header"
+    XML = "xml"
+    INDEX = "index_unsupported"
+    GZIP = "gzip"
+    RECORD_LIMIT = "record_limit"
 
 
 T = TypeVar("T")
