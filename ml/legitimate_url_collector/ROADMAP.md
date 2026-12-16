@@ -1,6 +1,6 @@
 # Roadmap
 
-0.6.0 implements LUC-000 through LUC-010 offline. LUC-011 remains gated on review. Independently validate the grouping provider and trusted checker before operational use.
+0.7.0 implements LUC-000 through LUC-010 offline and records a technical checkpoint for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
 
 | Phase | Scope |
 | --- | --- |
@@ -15,5 +15,5 @@
 | 008 | SQLite persistence, transactions and recovery |
 | 009 | CLI workflows, reports and explicit export |
 | 010 | Hardening, resource limits and failure tests |
-| 011 | Bounded, controlled pilot with explicitly authorized public data |
-| 012 | Stable release after pilot review |
+| 011 | Acquire and review diverse, explicitly authorized public data for a representative pilot |
+| 012 | Review pilot results, activate and run cross-platform CI, and independently review trusted integration for rollout before deciding on 1.0 |
