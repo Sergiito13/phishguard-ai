@@ -1,5 +1,7 @@
 # Development status
 
+See the [LUC-012 release gates](docs/release-readiness.md) for validated runs, installation evidence and open reviews.
+
 Version 0.8.1 hardens offline diversity reporting ahead of release review; it is not a stable release. The offline CLI initializes a private store, imports one declared local inventory at a time and reports or exports provisional totals. See README.md for commands and ARCHITECTURE.md for trust limits.
 
 Local verification uses synthetic fixtures and bundled Python 3.12.14 on Windows. Run from ml with these commands.

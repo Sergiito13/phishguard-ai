@@ -1,5 +1,7 @@
 # Roadmap
 
+The [LUC-012 gate matrix](docs/release-readiness.md) defines the evidence needed to consider each milestone.
+
 0.8.1 implements LUC-000 through LUC-010 offline and provides descriptive diversity reporting for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
 
 | Phase | Scope |
