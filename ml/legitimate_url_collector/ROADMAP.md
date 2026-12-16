@@ -1,6 +1,6 @@
 # Roadmap
 
-0.7.0 implements LUC-000 through LUC-010 offline and records a technical checkpoint for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
+0.8.0 implements LUC-000 through LUC-010 offline and provides descriptive diversity reporting for LUC-011. The [LUC-011 standalone check](docs/pilot-validation.md) covers 2 existing examples. The representative pilot remains open.
 
 | Phase | Scope |
 | --- | --- |

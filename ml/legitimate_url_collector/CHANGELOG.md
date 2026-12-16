@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - LUC-011 diversity reporting
+
+- Added a bounded, identifier-free aggregate reviewer for private pilot hosts.
+- Aligned diversity counts to the 12 target sectors and documented the DOAB feasibility preflight.
+- Documented developer verification, representative pilot limits and the isolated CI workflow.
+
 ## 0.7.0 - LUC-011 technical checkpoint
 
 - Documented the [LUC-011 offline checkpoint](docs/pilot-validation.md). The external wrapper found 2 existing examples ready for human review. No new admissions, training or production changes.

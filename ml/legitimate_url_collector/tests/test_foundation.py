@@ -25,7 +25,7 @@ class FoundationTests(unittest.TestCase):
     def test_module_version_from_ml(self):
         result = run_python(ROOT.parent, "-m", PACKAGE, "--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, f"{COMMAND} 0.7.0\n")
+        self.assertEqual(result.stdout, f"{COMMAND} 0.8.0\n")
         self.assertEqual(result.stderr, "")
 
     def test_default_and_explicit_help(self):
@@ -47,7 +47,7 @@ class FoundationTests(unittest.TestCase):
         project = config["project"]
         self.assertEqual(project["requires-python"], ">=3.11")
         self.assertEqual(project["dependencies"], [])
-        self.assertEqual(project["version"], "0.7.0")
+        self.assertEqual(project["version"], "0.8.0")
         layout = config["tool"]["setuptools"]
         self.assertEqual(layout["packages"], [PACKAGE])
         source = ROOT / layout["package-dir"][PACKAGE]

@@ -1,6 +1,6 @@
 # PhishGuard Legitimate URL Collector
 
-Version 0.7.0 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
+Version 0.8.0 imports authorized local snapshots into a private SQLite ledger. It reports provisional counts only. There is no crawler, raw URL export, eligibility override or TRAIN integration.
 
 ## Local workflow
 
@@ -123,6 +123,8 @@ unique retains up to limit distinct exact SHA-256 keys or canonical strings (by=
 Trusted reviewers supply Evidence keyed to row.exact with individual Finding values (opaque reference, UTC observation and exclusive expiry at second precision, affirmative boolean). Permissions require access plus the exact requested use. Inspect Review.missing and Review.denied. Access, private evaluation, private training, redistribution and model publication are distinct. Only the two private purposes can reach the admission bridge.
 
 Call admission.assess(receipt_bytes, key=key, live=bindings, now=now, record_id=opaque_id, row=row, evidence=evidence, purpose=Purpose.EVALUATION, checker=trusted_checker) only inside the trusted host described in [architecture](ARCHITECTURE.md). No signing utility, live checker or inventory is provided.
+
+For the private host's aggregate diversity reviewer, see the [developer runbook](docs/developer-runbook.md). It is not connected to CLI import or release admission.
 
 ## Verification
 Use Python 3.11 or newer. From `ml`, run
