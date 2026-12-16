@@ -6,7 +6,7 @@ Keep evidence aggregate-only. No stage authorizes data use or deployment.
 
 | Stage | Required evidence | Status |
 | --- | --- | --- |
-| 0.9.0 | Review an authorized, diverse pilot against a documented sampling plan. Record sector gaps, source breadth, repeats, unknown groups and concentration. Verify candidate tests, installed CLI and cross-platform CI. | Open. The [two examples and CNCF aggregate](pilot-validation.md) do not establish representativeness. |
+| 0.9.0 | Review an authorized, diverse pilot against the [pilot sampling plan](pilot-sampling-plan.md). Record sector gaps, source breadth, repeats, unknown groups and concentration. Verify candidate tests, installed CLI and cross-platform CI. | Open. The [two examples and CNCF aggregate](pilot-validation.md) do not establish representativeness. |
 | 1.0.0-rc.1 | Freeze the candidate. Independently review trusted host integration, grouping parity, rights, checker coverage and disclosure controls. Repeat tests, installed roundtrip and Ubuntu/Windows CI on that commit. | Open. Independent rollout review and candidate verification remain outstanding. |
 | 1.0.0 stable | Resolve review findings, repeat affected checks after changes and obtain a recorded independent go/no-go decision on the final candidate. Integrate only validated LUC changes into develop and tag the verified LUC release under the existing authorization. | Blocked pending prior gates and final sign-off. |
 
