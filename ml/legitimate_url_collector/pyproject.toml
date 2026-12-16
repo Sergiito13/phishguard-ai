@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legitimate-url-collector"
+version = "0.1.0"
+description = "Offline foundation for authorized URL inventories"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+legitimate-url-collector = "legitimate_url_collector.cli:main"
+
+[tool.setuptools]
+packages = ["legitimate_url_collector"]
+package-dir = { legitimate_url_collector = "." }
+include-package-data = false
