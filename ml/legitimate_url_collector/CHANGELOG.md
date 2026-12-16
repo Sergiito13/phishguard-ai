@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a deterministic balanced-pilot pass and aggregate-only coverage diagnostics. The real pilot remains unvalidated.
+
 ## 0.8.1 - Release review hardening
 
 - Reject inconsistent ready-for-review records with no known group in aggregate pilot reports.

@@ -1,7 +1,7 @@
-"""Descriptive LUC-011 coverage only. No statistical representativeness or admission."""
+"""In-memory pilot diagnostics only. No statistical representativeness or admission."""
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import Enum
 
 from .evidence import State
@@ -60,8 +60,7 @@ class Summary:
         }
 
 
-def summarize(records: Iterable[PilotRecord], *, limit: int = 10_000) -> Summary:
-    """Count all source tokens and unknown-group rows, deduplicating other breakdowns."""
+def _batch(records: Iterable[PilotRecord], limit: int):
     if type(limit) is not int or not 1 <= limit <= 100_000:
         raise ValueError("invalid pilot limit")
 
@@ -87,7 +86,12 @@ def summarize(records: Iterable[PilotRecord], *, limit: int = 10_000) -> Summary
             if previous is not category:
                 category = Category.UNKNOWN
         targets[key] = record.group, record.state, category
+    return rows, len(sources), unknown, targets
 
+
+def summarize(records: Iterable[PilotRecord], *, limit: int = 10_000) -> Summary:
+    """Count all source tokens and unknown-group rows, deduplicating other breakdowns."""
+    rows, source_count, unknown, targets = _batch(records, limit)
     groups: Counter[str] = Counter()
     categories = dict.fromkeys(Category, 0)
     states = dict.fromkeys(State, 0)
@@ -96,5 +100,90 @@ def summarize(records: Iterable[PilotRecord], *, limit: int = 10_000) -> Summary
             groups[group] += 1
         categories[category] += 1
         states[state] += 1
-    return Summary(rows, len(targets), rows - len(targets), len(sources), len(groups),
+    return Summary(rows, len(targets), rows - len(targets), source_count, len(groups),
                    unknown, categories, states, max(groups.values(), default=0))
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Candidate:
+    """Frozen origin lineage digest, non-root path flag and manual review decision."""
+    record: PilotRecord
+    lineage: str
+    internal: bool
+    approved: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Balance:
+    selected: int
+    by_category: dict[Category, int]
+    shortfalls: dict[Category, int]
+    total_shortfall: int
+    empty_strata: int
+    filled_strata: int
+    distinct_lineages: int
+    lineage_shortfall: int
+    largest_lineage: int
+    excess_over_half: int
+    internal: int
+    internal_shortfall: int
+    largest_lineage_share: float | None
+    internal_share: float | None
+
+    def to_dict(self):
+        result = asdict(self)
+        for field in ("by_category", "shortfalls"):
+            result[field] = {key.value: count for key, count in result[field].items()}
+        return result
+
+
+def balanced_pass(candidates: Iterable[Candidate], *, limit: int = 10_000) -> Balance:
+    """Validate the full frame. Later repeats cannot confer approval on the first row."""
+    first: dict[str, Candidate] = {}
+
+    def records():
+        for item in candidates:
+            if (type(item) is not Candidate or type(item.record) is not PilotRecord
+                    or not is_digest(item.lineage) or type(item.internal) is not bool
+                    or type(item.approved) is not bool):
+                raise ValueError("invalid pilot batch")
+            yield item.record
+            # The batch validator has now checked the canonical key.
+            first.setdefault(item.record.canonical_digest, item)
+
+    _, _, _, targets = _batch(records(), limit)
+    pools = {category: [] for category in Category if category is not Category.UNKNOWN}
+    for key, (group, state, category) in targets.items():
+        item = first[key]
+        if item.approved and state is State.READY and group is not None and category in pools:
+            pools[category].append(item)
+
+    counts = dict.fromkeys(pools, 0)
+    used = set()
+    lineages: Counter[str] = Counter()
+    internal = 0
+    for _ in range(3):
+        for category, pool in pools.items():
+            eligible = (item for item in pool
+                        if item.record.group not in used and lineages[item.lineage] < 18)
+            # min keeps the earliest frozen row on ties.
+            pick = min(eligible, key=lambda x: (lineages[x.lineage], not x.internal), default=None)
+            if pick is not None:
+                used.add(pick.record.group)
+                counts[category] += 1
+                lineages[pick.lineage] += 1
+                internal += pick.internal
+
+    n = len(used)
+    largest = max(lineages.values(), default=0)
+    gaps = {category: 3 - count for category, count in counts.items()}
+    return Balance(
+        selected=n, by_category=counts, shortfalls=gaps, total_shortfall=sum(gaps.values()),
+        empty_strata=sum(c == 0 for c in counts.values()),
+        filled_strata=sum(c == 3 for c in counts.values()),
+        distinct_lineages=len(lineages), lineage_shortfall=max(0, 4 - len(lineages)),
+        largest_lineage=largest, excess_over_half=max(0, largest - n // 2),
+        internal=internal, internal_shortfall=max(0, (2 * n + 2) // 3 - internal),
+        largest_lineage_share=largest / n if n else None,
+        internal_share=internal / n if n else None,
+    )
