@@ -1,0 +1,10 @@
+# CI-only direct dependencies. No server CLI, deployment or cloud extras.
+fastapi==0.165.0
+httpx==0.29.0
+joblib==1.6.0
+numpy==2.5.4
+pandas==2.3.3
+pyarrow==23.0.1
+pytest==9.2.0
+scikit-learn==1.9.1
+tldextract==5.4.0
