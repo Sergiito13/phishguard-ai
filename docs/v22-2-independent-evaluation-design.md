@@ -1,0 +1,7 @@
+# Independent evaluation design (proposal)
+
+Freeze the population, sampling frame, adjudication process and metrics before any scoring. Separate evaluation from both development and calibration by exact identity, domain group, operator, dataset/lineage and time. Use dates of observation, not download; unknown provenance stays quarantined. Avoid replicas or upstream feeds counted as independent. Proposal: at least 30 full days of embargo between calibration and evaluation windows.
+
+Use a documented group sampling frame covering route depth, source, service/sector, language and time, and retain denominator and selection weights. Independently adjudicate exact, dated observations without model predictions. Keep representative and stress samples separate. No protected or previously explored holdout is a substitute for this design.
+
+Report paired internal-route false-positive-rate differences with intervals resampled by group, at a threshold fixed using independent calibration, alongside recall, worst source, deep routes, AP and calibration error. Explain uncertainty and any uncovered cut. Illustrative planning only: a two-sided 80% normal-approximation calculation at 5% significance, 4% discordance and a 1 pp effect gives about 3,136 effective independent observations; at design effect 1.5, about 4,704 eligible internal negatives before exclusions. Revisit assumptions using authorized pilot evidence before freezing an actual evaluation. No real evaluation was produced.
