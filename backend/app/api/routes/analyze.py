@@ -8,6 +8,7 @@ the trained Machine Learning model.
 import logging
 
 from fastapi import APIRouter, HTTPException
+from pydantic import ValidationError
 
 from app.schemas.analysis import (
     AnalysisRequest,
@@ -101,7 +102,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
 
     except Exception as exc:
 
-        logger.exception(
+        logger.error(
             "Unexpected error during URL analysis."
         )
 
@@ -114,4 +115,16 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
     # RETURN PREDICTION
     # --------------------------------------------------------
 
-    return AnalysisResponse(**result)
+    try:
+        # Validate trusted-model output without Pydantic coercing strings or booleans.
+        response = AnalysisResponse.model_validate(result, strict=True)
+        if response.url != request.url.strip() or not response.model_version.strip() or response.features_analyzed <= 0:
+            raise ValueError("Invalid analysis output metadata")
+    except (ValidationError, ValueError) as exc:
+        # Validation errors can contain the input URL or other private fields.
+        logger.error("Analysis output did not match the response contract.")
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected analysis error occurred.",
+        ) from exc
+    return response
