@@ -1,11 +1,19 @@
-import { expect, test } from 'bun:test';
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 import { createInstance } from 'i18next';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
-import Report from '../src/components/Report';
-import es from '../src/i18n/locales/es.json';
-import en from '../src/i18n/locales/en.json';
+const vite = await createServer({
+  root: fileURLToPath(new URL('../', import.meta.url)),
+  server: { middlewareMode: true, watch: null, ws: false },
+});
+after(() => vite.close());
+const { default: Report } = await vite.ssrLoadModule('/src/components/Report.tsx');
+import es from '../src/i18n/locales/es.json' with { type: 'json' };
+import en from '../src/i18n/locales/en.json' with { type: 'json' };
 
 for (const [language, catalog, score] of [['es', es, '0,42 / 1'], ['en', en, '0.42 / 1']]) {
   const i18n = createInstance();
@@ -22,26 +30,26 @@ for (const [language, catalog, score] of [['es', es, '0,42 / 1'], ['en', en, '0.
 
   test(language + ': unflagged is neutral and the raw score is not a percent', () => {
     const html = render('not_flagged');
-    expect(html).toContain('verdict-card--neutral');
-    expect(html).toContain('classification-badge--neutral');
-    expect(html).not.toContain('classification-badge--success');
-    expect(html).toContain(catalog.report.status.notFlaggedText);
-    expect(html).toContain('>' + score + '</strong>');
-    expect(html).not.toContain('>42%</strong>');
-    expect(render('not_flagged', 'api', true)).toMatch(/>42\s*%<\/strong>/);
+    assert.ok(html.includes('verdict-card--neutral'));
+    assert.ok(html.includes('classification-badge--neutral'));
+    assert.ok(!html.includes('classification-badge--success'));
+    assert.ok(html.includes(catalog.report.status.notFlaggedText));
+    assert.ok(html.includes('>' + score + '</strong>'));
+    assert.ok(!html.includes('>42%</strong>'));
+    assert.match(render('not_flagged', 'api', true), />42\s*%<\/strong>/);
   });
 
   test(language + ': flagged shows safe advice and no link to the destination', () => {
     const html = render('potential_phishing');
-    expect(html).toContain('verdict-card--danger');
-    expect(html).toContain(catalog.report.status.phishingText);
-    expect(html).not.toContain('href="https://service.invalid');
+    assert.ok(html.includes('verdict-card--danger'));
+    assert.ok(html.includes(catalog.report.status.phishingText));
+    assert.ok(!html.includes('href="https://service.invalid'));
   });
 
   test(language + ': preview has no score, meter, or verdict', () => {
     const html = render('not_analyzed', 'preview');
-    expect(html).toContain(catalog.report.status.pendingTitle);
-    expect(html).not.toContain('score-meter');
-    expect(html).not.toContain('verdict-card--danger');
+    assert.ok(html.includes(catalog.report.status.pendingTitle));
+    assert.ok(!html.includes('score-meter'));
+    assert.ok(!html.includes('verdict-card--danger'));
   });
 }
