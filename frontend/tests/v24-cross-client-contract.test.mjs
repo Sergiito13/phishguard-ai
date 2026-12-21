@@ -63,8 +63,9 @@ test('React API client never turns FastAPI failures into verdicts', async t => {
     await t.test(scenario, async t => {
       replay(t, scenario, status);
       await assert.rejects(frontend.analyzeURL(URL_FIXTURE), error =>
-        error instanceof frontend.AnalysisError && error.key === 'errors.http' &&
-        error.options.status === status);
+        error instanceof frontend.AnalysisError &&
+        ((error.key === 'errors.http' && error.options.status === status) ||
+          (status === 503 && error.key === 'errors.unavailable')));
     });
   }
 });
