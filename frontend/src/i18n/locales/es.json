@@ -61,12 +61,12 @@
     "tagApi": "MODELO EXPERIMENTAL",
     "summary": "Resumen del análisis",
     "status": {
-      "pendingTitle": "Tu URL está lista para la vista previa",
+      "pendingTitle": "Solo vista previa: URL sin analizar",
       "phishingTitle": "Posible phishing detectado",
-      "notFlaggedTitle": "Sin clasificación sospechosa",
-      "pendingText": "La interfaz está lista. Conecta FastAPI para obtener una predicción del modelo.",
+      "notFlaggedTitle": "Sin señales detectadas",
+      "pendingText": "El modelo no ha analizado esta URL. No hay un veredicto.",
       "sampleText": "Este informe es ilustrativo. La clasificación y la puntuación no proceden del modelo entrenado.",
-      "phishingText": "El modelo experimental ha marcado esta URL. Revísala con cuidado antes de acceder.",
+      "phishingText": "Posible phishing. No introduzcas credenciales ni datos de pago. Abre el sitio oficial por tu cuenta.",
       "notFlaggedText": "El modelo experimental no ha marcado esta URL. Esto no demuestra que sea segura."
     },
     "score": {
@@ -75,7 +75,7 @@
       "notReal": "No es una predicción real",
       "pending": "Esperando la conexión con la API",
       "calibrated": "Calibrado por el backend",
-      "uncalibrated": "Resultado no calibrado"
+      "uncalibrated": "Puntuación del modelo sin calibrar, no es una probabilidad."
     },
     "details": {
       "title": "Detalles del análisis",
@@ -131,6 +131,7 @@
     "invalidUrl": "Introduce una URL completa, por ejemplo https://example.com.",
     "unsupportedUrl": "Solo se admiten URL completas HTTP o HTTPS con un dominio válido.",
     "http": "El servicio de análisis ha devuelto el error HTTP {{status}}.",
+    "unavailable": "Análisis no disponible. No se ha emitido un veredicto. Inténtalo más tarde.",
     "invalidResponse": "El servicio de análisis ha devuelto una respuesta no válida.",
     "unknownClassification": "El servicio ha devuelto una clasificación desconocida.",
     "invalidScore": "El servicio ha devuelto una puntuación no válida.",

@@ -38,7 +38,7 @@ for (const status of [422, 500, 503]) {
   test('HTTP '+status+' cannot become an alert or an unflagged verdict', async t => {
     stub(t, () => new Response('{}', { status }));
     await assert.rejects(api.analyzeURL(URL_FIXTURE), error =>
-      error instanceof api.AnalysisError && error.key === 'errors.http' &&
+      error instanceof api.AnalysisError && error.key === (status === 503 ? 'errors.unavailable' : 'errors.http') &&
       error.options.status === status);
   });
 }

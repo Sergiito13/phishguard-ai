@@ -310,7 +310,7 @@ export async function analyzeURL(
 
     if (!response.ok) {
       throw new AnalysisError(
-        'errors.http',
+        response.status === 503 ? 'errors.unavailable' : 'errors.http',
         {
           status: response.status,
         },
