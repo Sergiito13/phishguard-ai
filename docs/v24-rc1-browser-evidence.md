@@ -25,3 +25,27 @@ on a temporary Firefox profile with the built MV2 manifest: load it as
 a temporary add-on via `about:debugging`, then use the real toolbar
 popup on the local fixtures. Treat a preflight or a build as neither a
 runtime result nor evidence of recovery. No push, merge, or deployment.
+
+## Firefox automation follow-up (2026-12-21)
+
+Re-ran the BVR-003 runner self-test against the exact extension source
+`18b7c0ee5725b91edd539c287a975f37fb5d1c3a`. It passed matrix and evidence
+classification checks only. The official Firefox 162.0.1 Linux binary
+reported its version, but launching headless with fresh laboratory profiles
+stopped before opening a page (`Could not find profile folder`). This
+cloud environment has no supported desktop control for Firefox's native
+extension toolbar. Mozilla's temporary installation tooling does not by
+itself prove the popup interaction. No browser security settings were
+changed and no personal profile was used.
+
+**Pending:** temporary add-on installation in a running Firefox instance,
+the real toolbar popup, and all 13 BVR-003 runtime cases (including error
+handling and recovery). The local `browser-results.json` attempt records
+`INCOMPLETE`, zero observed cases, and no fabricated manifest digest or
+request counts. It is not a successful BVR-003 run. No raw evidence is
+committed. The candidate's test and documentation changes can integrate
+into `develop` independently of this pending browser gate; this does not
+authorize deployment or a change to any model or dataset.
+
+Edge's subsequent toolbar recovery check did pass; see
+[Edge recovery evidence](v24-rc-edge-recovery.md).
