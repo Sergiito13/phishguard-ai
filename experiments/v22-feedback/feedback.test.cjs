@@ -65,3 +65,84 @@ test("no unsolicited permissions, prechecked consent or external scripts", () =>
   assert.doesNotMatch(html,/<input[^>]*\bchecked\b|<form|<textarea/);
   assert.deepEqual([...html.matchAll(/<script src="([^"]+)"/g)].map(x=>x[1]),["feedback.js","ui.js"]);
 });
+
+test("entrypoint enforces exact synthetic preview, withdrawal, and no collection", () => {
+  const handlers = {}, elements = {};
+  const html = load("index.html");
+  for (const [, id] of html.matchAll(/id="([^"]+)"/g)) {
+    elements[id] = {
+      checked: false, value: "", textContent: "", handlers: {},
+      addEventListener(event, callback) { this.handlers[event] = callback; },
+    };
+  }
+  let now = 0, tick, store;
+  const deny = () => assert.fail("I/O is not allowed in the synthetic prototype");
+  const ctx = vm.createContext({
+    performance: { now: () => now },
+    document: { getElementById: id => elements[id] },
+    window: {
+      addEventListener(event, callback) { handlers[event] = callback; },
+      setInterval(callback) { tick = callback; },
+    },
+    fetch: deny, XMLHttpRequest: deny, WebSocket: deny,
+    localStorage: { setItem: deny, getItem: deny },
+    sessionStorage: { setItem: deny, getItem: deny },
+    navigator: { sendBeacon: deny },
+  });
+  const start = () => {
+    for (const [, script] of html.matchAll(/<script src="([^"]+)"/g)) {
+      vm.runInContext(load(script), ctx);
+      if (script === "feedback.js") {
+        store = ctx.FeedbackDemo.create();
+        ctx.FeedbackDemo = { create: () => store };
+      }
+    }
+  };
+  start();
+  const { reason, preview, consent, save, erase } = elements;
+  const select = value => { reason.value = value; reason.handlers.change(); };
+  const setConsent = value => { consent.checked = value; consent.handlers.change(); };
+  const clickSave = () => save.handlers.click();
+  const eraseAll = () => erase.handlers.click();
+  select("known_service");
+  const disclosed = preview.textContent;
+  assert.equal(disclosed, '{"fixture":"synthetic-v22","reason":"known_service"}');
+  setConsent(true);
+  setConsent(false);
+  assert.ok(save.disabled);
+  clickSave();
+  assert.equal(store.read(), undefined);
+  setConsent(true);
+  clickSave();
+  assert.equal(store.read(), disclosed);
+  assert.equal(preview.textContent, "");
+  eraseAll();
+  assert.equal(store.read(), undefined);
+  assert.equal(consent.checked, false);
+  select("other");
+  setConsent(true);
+  eraseAll();
+  clickSave();
+  assert.equal(store.read(), undefined);
+  assert.equal(preview.textContent, "");
+  select("https://synthetic.invalid/path?secret=fixture#fragment");
+  assert.equal(preview.textContent, "");
+  assert.equal(consent.disabled, true);
+  select("expected_site");
+  setConsent(true);
+  clickSave();
+  now = ttl - 1;
+  tick();
+  assert.ok(store.read());
+  now = ttl;
+  tick();
+  assert.equal(store.read(), undefined);
+  assert.ok(save.disabled);
+  select("expected_site");
+  setConsent(true);
+  clickSave();
+  handlers.pagehide();
+  assert.equal(store.read(), undefined);
+  start();
+  assert.equal(store.read(), undefined);
+});
