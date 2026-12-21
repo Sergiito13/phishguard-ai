@@ -1,5 +1,5 @@
 import {
-  WarningCircle, ArrowLeft, Clock, CheckCircle, HelpCircle,
+  WarningCircle, ArrowLeft, Clock, HelpCircle,
   Code, Fingerprint, Globe, InfoCircle, Link, Lock,
   ShieldAlert, ShieldCheck, Sparks, Text,
 } from 'iconoir-react';
@@ -15,8 +15,12 @@ export default function Report({ result, onBack }: ReportProps) {
   const isPhishing = result.classification === 'potential_phishing';
   const isPending = result.classification === 'not_analyzed';
   const isSample = result.origin === 'sample';
-  const displayScore = result.phishingScore === null ? null : Math.round(result.phishingScore * 100);
+  const displayScore = isPending || result.phishingScore === null ? null : result.phishingScore;
   const locale = i18n.resolvedLanguage === 'es' ? 'es-ES' : 'en-US';
+  const scoreText = displayScore === null ? '—' :
+    result.calibrated && !isSample
+      ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(displayScore)
+      : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(displayScore) + ' / 1';
   const analyzedAt = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -59,9 +63,9 @@ export default function Report({ result, onBack }: ReportProps) {
         {result.origin === 'api' && <span className="demo-tag"><Lock width={14} height={14} /> {t('report.tagApi')}</span>}
       </div>
 
-      <section className={`verdict-card ${isPhishing ? 'verdict-card--danger' : isPending ? 'verdict-card--neutral' : 'verdict-card--success'}`} aria-label={t('report.summary')}>
+      <section className={`verdict-card ${isPhishing ? 'verdict-card--danger' : 'verdict-card--neutral'}`} aria-label={t('report.summary')}>
         <div className="verdict-card__icon">
-          {isPending ? <HelpCircle width={38} height={38} strokeWidth={1.8} /> : isPhishing ? <WarningCircle width={45} height={45} strokeWidth={1.9} /> : <CheckCircle width={45} height={45} strokeWidth={1.8} />}
+          {isPhishing ? <WarningCircle width={45} height={45} strokeWidth={1.9} /> : <HelpCircle width={38} height={38} strokeWidth={1.8} />}
         </div>
         <div className="verdict-card__copy">
           <h2>{statusTitle}</h2>
@@ -69,8 +73,8 @@ export default function Report({ result, onBack }: ReportProps) {
         </div>
         <div className="verdict-card__score">
           <div className="score-label">{t(isSample ? 'report.score.sample' : 'report.score.model')}</div>
-          <strong>{displayScore === null ? '—' : `${displayScore}%`}</strong>
-          <div className="score-meter" aria-hidden="true"><span style={{ width: `${displayScore ?? 0}%` }} /></div>
+          <strong>{scoreText}</strong>
+          {displayScore !== null && <div className="score-meter" aria-hidden="true"><span style={{ width: `${displayScore * 100}%` }} /></div>}
           <span className="score-detail">{scoreDetail}</span>
         </div>
       </section>
@@ -79,7 +83,7 @@ export default function Report({ result, onBack }: ReportProps) {
         <section className="glass-panel details-panel" aria-labelledby="details-title">
           <h2 id="details-title">{t('report.details.title')}</h2>
           <dl className="details-table">
-            <div><dt>{t('report.details.classification')}</dt><dd><span className={`classification-badge ${isPhishing ? 'classification-badge--danger' : isPending ? 'classification-badge--neutral' : 'classification-badge--success'}`}>{classificationText}</span></dd></div>
+            <div><dt>{t('report.details.classification')}</dt><dd><span className={`classification-badge ${isPhishing ? 'classification-badge--danger' : 'classification-badge--neutral'}`}>{classificationText}</span></dd></div>
             <div><dt>{t('report.details.domain')}</dt><dd title={facts.hostname}>{facts.hostname}</dd></div>
             <div><dt>{t('report.details.protocol')}</dt><dd>{facts.protocol}</dd></div>
             <div><dt>{t('report.details.urlLength')}</dt><dd>{t('report.details.characters', { value: facts.length })}</dd></div>

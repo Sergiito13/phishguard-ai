@@ -61,12 +61,12 @@
     "tagApi": "EXPERIMENTAL ML",
     "summary": "Analysis summary",
     "status": {
-      "pendingTitle": "Your URL is ready to preview",
+      "pendingTitle": "Preview only: URL not analyzed",
       "phishingTitle": "Potential phishing detected",
-      "notFlaggedTitle": "No suspicious classification",
-      "pendingText": "The interface is ready. Connect the FastAPI backend to obtain a model prediction.",
+      "notFlaggedTitle": "No signals flagged",
+      "pendingText": "The model did not analyze this URL. No verdict is available.",
       "sampleText": "This is an illustrative sample report. The classification and score are not from the trained model.",
-      "phishingText": "The experimental model flagged this URL. Review it carefully before visiting.",
+      "phishingText": "Potential phishing detected. Do not enter credentials or payment details. Open the official site independently.",
       "notFlaggedText": "The experimental model did not flag this URL. This does not establish that it is safe."
     },
     "score": {
@@ -75,7 +75,7 @@
       "notReal": "Not a real prediction",
       "pending": "Awaiting API connection",
       "calibrated": "Calibrated by backend",
-      "uncalibrated": "Uncalibrated output"
+      "uncalibrated": "Uncalibrated model score, not a probability."
     },
     "details": {
       "title": "Analysis details",
@@ -131,6 +131,7 @@
     "invalidUrl": "Enter a complete URL, for example https://example.com.",
     "unsupportedUrl": "Only complete HTTP or HTTPS URLs with a hostname are supported.",
     "http": "The analysis service returned HTTP {{status}}.",
+    "unavailable": "Analysis unavailable. No verdict was issued. Try again later.",
     "invalidResponse": "The analysis service returned an invalid response.",
     "unknownClassification": "Unknown classification returned by the analysis service.",
     "invalidScore": "Invalid model score returned by the analysis service.",
