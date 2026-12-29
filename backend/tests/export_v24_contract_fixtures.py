@@ -49,6 +49,15 @@ def fixtures():
                 "status": response.status_code,
                 "body": response.json(),
             }
+        # V27: rejected envelopes never reach predictor and do not echo input.
+        for name, body in {
+            "schema_rejected": {"url": {"private": "SYNTHETIC_DETAIL"}},
+            "body_too_large": {"url": FIXTURE_URL, "extra": "x" * (32 * 1024)},
+        }.items():
+            with patch.object(ROUTE, "analyze_url") as analyzer:
+                response = client.post(ENDPOINT, json=body)
+                analyzer.assert_not_called()
+            samples[name] = {"status": response.status_code, "body": response.json()}
     return samples
 
 

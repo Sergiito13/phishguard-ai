@@ -1,6 +1,7 @@
 """V27 regressions at in-process ASGI boundary: inert URLs and synthetic model only."""
 
 import asyncio
+import gzip
 import json
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
@@ -212,3 +213,33 @@ def test_predictor_error_is_private_and_next_request_recovers(model, monkeypatch
         monkeypatch.setattr(service, "predict_url", underlying)
         assert client.post(ENDPOINT, json={"url": URL}).status_code == 200
         assert model.loads == 1
+
+
+def test_guard_preserves_cors_headers_on_rejection(model):
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post(ENDPOINT, json={"url": URL, "extra": "x" * BODY_LIMIT},
+                               headers={"Origin": "http://localhost:5173"})
+    assert response.status_code == 413
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert model.loads == 0
+
+
+def test_guard_applies_with_proxy_root_path(model):
+    with TestClient(app, raise_server_exceptions=False, root_path="/proxy") as client:
+        response = client.post("/proxy" + ENDPOINT, json={"url": URL, "extra": "x" * BODY_LIMIT})
+    assert response.status_code == 413
+    assert model.loads == 0
+
+
+def test_unsupported_gzip_is_not_decompressed_or_predicted(model):
+    body = gzip.compress(json.dumps({"url": URL, "extra": SECRET + "x" * (BODY_LIMIT * 3)}).encode("utf-8"))
+    assert len(body) < BODY_LIMIT
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post(ENDPOINT, content=body,
+                               headers={"Content-Type": "application/json", "Content-Encoding": "gzip"})
+    # The existing API does not handle gzip request content. Do not add a
+    # decompressor or claim the encoded byte cap covers an upstream proxy.
+    assert response.status_code == 400
+    assert set(response.json()) == {"detail"}
+    assert SECRET not in response.text
+    assert model.loads == 0
