@@ -8,6 +8,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.model_integrity import ModelUnavailableError
 
 ROUTE = import_module("app.api.routes.analyze")
 ENDPOINT = "/api/v1/analyze"
@@ -38,6 +39,7 @@ def fixtures():
         "rejected": {"side_effect": ValueError("SYNTHETIC_DETAIL")},
         "internal": {"side_effect": RuntimeError("SYNTHETIC_DETAIL")},
         "unavailable": {"side_effect": FileNotFoundError("SYNTHETIC_DETAIL")},
+        "artifact_unavailable": {"side_effect": ModelUnavailableError("SYNTHETIC_DETAIL")},
     }
     samples = {}
     with TestClient(app, raise_server_exceptions=False) as client:

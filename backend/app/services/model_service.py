@@ -7,30 +7,12 @@ and performing URL phishing predictions.
 The model is loaded once and cached for subsequent requests.
 """
 
-import sys
-
 from functools import lru_cache
-from pathlib import Path
 from threading import Lock
 
 
-# ============================================================
-# PATH CONFIGURATION
-# ============================================================
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-ML_SRC = PROJECT_ROOT / "ml" / "src"
-
-if str(ML_SRC) not in sys.path:
-    sys.path.insert(0, str(ML_SRC))
-
-
-# ============================================================
-# MACHINE LEARNING IMPORTS
-# ============================================================
-
-from predict_url import load_model, predict_url, validate_url  # noqa: E402
+from app.services.model_integrity import load_model, preflight_model
+from predict_url import predict_url, validate_url
 
 
 # ============================================================

@@ -18,6 +18,7 @@ from app.schemas.analysis import (
 )
 
 from app.services.model_service import analyze_url
+from app.services.model_integrity import ModelUnavailableError
 
 
 # ============================================================
@@ -87,10 +88,10 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
     # MODEL NOT FOUND
     # --------------------------------------------------------
 
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ModelUnavailableError) as exc:
 
         logger.error(
-            "Machine Learning model artifact not found."
+            "Machine Learning model is unavailable."
         )
 
         raise HTTPException(

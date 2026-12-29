@@ -41,6 +41,7 @@ const failures = [
   ['rejected', 422, 'errors.invalidUrl'],
   ['internal', 500, 'errors.http'],
   ['unavailable', 503, 'errors.modelUnavailable'],
+  ['artifact_unavailable', 503, 'errors.modelUnavailable'],
   ['schema_rejected', 422, 'errors.invalidUrl'],
   ['body_too_large', 413, 'errors.http'],
 ];
