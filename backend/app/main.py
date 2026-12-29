@@ -4,13 +4,20 @@ PhishGuard AI - FastAPI Application
 Main entry point for the phishing detection REST API.
 """
 
+from contextlib import asynccontextmanager
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 
 from app.request_guard import AnalysisBodyLimit, INVALID_ANALYSIS_DETAIL, is_analysis_request
+
+from app.services import model_service
+from app.services.model_integrity import ModelUnavailableError
 
 from app.api.routes import (
     health,
@@ -22,7 +29,23 @@ from app.api.routes import (
 # APPLICATION
 # ============================================================
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Check the serving artifact before accepting requests; no unpickling at
+    # startup. Keep liveness independent of model readiness. The lazy loader
+    # verifies again before each cold load, permitting recovery of the same pin.
+    try:
+        await run_in_threadpool(model_service.preflight_model)
+    except ModelUnavailableError:
+        logger.warning("Machine Learning model startup preflight failed.")
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="PhishGuard AI API",
     description=(
         "REST API for phishing URL detection "
