@@ -4,8 +4,13 @@ PhishGuard AI - FastAPI Application
 Main entry point for the phishing detection REST API.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.request_guard import AnalysisBodyLimit, INVALID_ANALYSIS_DETAIL, is_analysis_request
 
 from app.api.routes import (
     health,
@@ -61,6 +66,8 @@ FIREFOX_EXTENSION_ORIGIN_REGEX = (
 )
 
 
+app.add_middleware(AnalysisBodyLimit)
+
 app.add_middleware(
     CORSMiddleware,
 
@@ -79,6 +86,16 @@ app.add_middleware(
         "Content-Type",
     ],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def analysis_validation_error(request: Request, exc: RequestValidationError):
+    if is_analysis_request(request.scope):
+        # Default validation errors include rejected input. In particular an
+        # unpaired surrogate can make their JSON response fail to serialize.
+        # Keep the existing 422 contract without echoing private request data.
+        return JSONResponse({"detail": INVALID_ANALYSIS_DETAIL}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
 
 
 # ============================================================

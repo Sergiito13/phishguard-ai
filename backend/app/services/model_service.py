@@ -11,6 +11,7 @@ import sys
 
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 
 # ============================================================
@@ -29,15 +30,18 @@ if str(ML_SRC) not in sys.path:
 # MACHINE LEARNING IMPORTS
 # ============================================================
 
-from predict_url import load_model, predict_url  # noqa: E402
+from predict_url import load_model, predict_url, validate_url  # noqa: E402
 
 
 # ============================================================
 # MODEL LOADING
 # ============================================================
 
+_model_lock = Lock()
+
+
 @lru_cache(maxsize=1)
-def get_model() -> dict:
+def _cached_model() -> dict:
     """
     Load the trained ML model.
 
@@ -49,6 +53,24 @@ def get_model() -> dict:
     """
 
     return load_model()
+
+
+def get_model() -> dict:
+    # lru_cache guards its internal state but allows concurrent pending misses.
+    # Lock around the lookup and load so only one successful cold load occurs
+    # per process. Prediction itself is not serialized by this lock.
+    with _model_lock:
+        return _cached_model()
+
+
+def _clear_model_cache() -> None:
+    with _model_lock:
+        _cached_model.cache_clear()
+
+
+# Keep the existing internal test/diagnostic accessors. Errors are not cached.
+get_model.cache_clear = _clear_model_cache
+get_model.cache_info = _cached_model.cache_info
 
 
 # ============================================================
@@ -69,6 +91,11 @@ def analyze_url(url: str) -> dict:
         ValueError: If the URL is invalid.
         FileNotFoundError: If the model artifact is missing.
     """
+
+    # Reject invalid input before touching the model artifact, even if it is
+    # unavailable. Reuse the predictor's existing structural validator.
+    if validate_url(url)[0] != "valid_structure":
+        raise ValueError("Invalid URL")
 
     model_package = get_model()
 

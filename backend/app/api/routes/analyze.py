@@ -10,6 +10,8 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import ValidationError
 
+from app.request_guard import INVALID_ANALYSIS_DETAIL
+
 from app.schemas.analysis import (
     AnalysisRequest,
     AnalysisResponse,
@@ -78,7 +80,7 @@ def analyze(request: AnalysisRequest) -> AnalysisResponse:
 
         raise HTTPException(
             status_code=422,
-            detail="Invalid URL or incompatible model configuration.",
+            detail=INVALID_ANALYSIS_DETAIL,
         ) from exc
 
     # --------------------------------------------------------
