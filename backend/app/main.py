@@ -99,6 +99,7 @@ app.add_middleware(
     allow_origin_regex=FIREFOX_EXTENSION_ORIGIN_REGEX,
 
     allow_credentials=False,
+    expose_headers=["Retry-After"],
 
     allow_methods=[
         "GET",
