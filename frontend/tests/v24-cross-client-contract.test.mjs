@@ -29,7 +29,7 @@ function replay(t, name, status) {
     assert.equal(url, ENDPOINT);
     assert.equal(request.method, 'POST');
     assert.deepEqual(JSON.parse(request.body), { url: URL_FIXTURE });
-    return Response.json(sample.body, { status: sample.status });
+    return Response.json(sample.body, { status: sample.status, headers: sample.retry_after ? { 'Retry-After': sample.retry_after } : undefined });
   });
 }
 
@@ -42,6 +42,7 @@ const failures = [
   ['internal', 500, 'errors.http'],
   ['unavailable', 503, 'errors.modelUnavailable'],
   ['artifact_unavailable', 503, 'errors.modelUnavailable'],
+  ['saturated', 503, 'errors.modelUnavailable'],
   ['schema_rejected', 422, 'errors.invalidUrl'],
   ['body_too_large', 413, 'errors.http'],
 ];
@@ -75,7 +76,7 @@ test('React API client never turns FastAPI failures into verdicts', async t => {
 
 const extensionPath = process.env.PHISHGUARD_EXTENSION_DIR;
 
-async function extensionClient(directory) {
+async function extensionClient(directory, modulePath = 'lib/api/analysis.ts') {
   const root = resolve(directory);
   const ownFile = url => {
     if (!url?.startsWith('file:')) return false;
@@ -100,7 +101,7 @@ async function extensionClient(directory) {
     },
   });
   try {
-    return await import(pathToFileURL(resolve(root, 'lib/api/analysis.ts')).href);
+    return await import(pathToFileURL(resolve(root, modulePath)).href);
   } finally {
     hooks.deregister();
   }
@@ -126,6 +127,47 @@ test('Browser extension API client consumes the same emitted contract',
         replay(t, scenario, status);
         await assert.rejects(extension.createAnalysisClient()(URL_FIXTURE), error =>
           error instanceof extension.AnalysisApiError && error.translationKey === key);
+      });
+    }
+  });
+
+const diagnosticsPath = 'lib/diagnostics/protectionDiagnostics.ts';
+const hasDiagnostics = extensionPath && existsSync(resolve(extensionPath, diagnosticsPath));
+
+test('Browser extension diagnostics consumes actual ASGI readiness and liveness',
+  { skip: !hasDiagnostics && 'Set PHISHGUARD_EXTENSION_DIR to a local checkout with protection diagnostics' }, async t => {
+    const extension = await extensionClient(extensionPath, diagnosticsPath);
+    for (const [scenario, expected, status] of [
+      ['readiness_unknown', 'notReadyUnknown', 503],
+      ['readiness_preflight', 'preflight', 200],
+      ['readiness_unavailable', 'unavailable', 503],
+      ['readiness_loaded', 'loaded', 200],
+    ]) {
+      await t.test(scenario, async () => {
+        const calls = [];
+        const io = {
+          tab: async () => ({ id: 7, windowId: 2, active: true, incognito: false, url: 'https://contract.invalid/' }),
+          privateProcess: () => false,
+          read: async () => ({}),
+          contains: async () => true,
+          request: async (target, init) => {
+            calls.push([target, init.method]);
+            assert.equal(init.body, undefined);
+            assert.equal(init.credentials, 'omit');
+            const sample = target.endsWith('/health') ? samples.health : samples[scenario];
+            return Response.json(sample.body, { status: sample.status });
+          },
+        };
+        assert.equal(samples[scenario].status, status);
+        assert.deepEqual(Object.keys(samples[scenario].body).sort(), ['model', 'status']);
+        const result = await extension.runProtectionDiagnostics(
+          { tabId: 7, windowId: 2, origin: 'https://contract.invalid' }, io, new AbortController().signal);
+        assert.equal(result.liveness, 'healthy');
+        assert.equal(result.model, expected);
+        assert.deepEqual(calls, [
+          ['http://127.0.0.1:8000/api/v1/health', 'GET'],
+          ['http://127.0.0.1:8000/api/v1/readiness', 'GET'],
+        ]);
       });
     }
   });

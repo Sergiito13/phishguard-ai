@@ -5,6 +5,7 @@ REST endpoint for phishing URL detection using
 the trained Machine Learning model.
 """
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, HTTPException
@@ -17,7 +18,8 @@ from app.schemas.analysis import (
     AnalysisResponse,
 )
 
-from app.services.model_service import analyze_url
+from app.services.model_service import analyze_url, validate_url
+from app.services.analysis_capacity import CapacityUnavailable, RETRY_AFTER_SECONDS, capacity
 from app.services.model_integrity import ModelUnavailableError
 
 
@@ -44,7 +46,20 @@ logger = logging.getLogger(__name__)
         "No target website is visited."
     ),
 )
-def analyze(request: AnalysisRequest) -> AnalysisResponse:
+async def analyze(request: AnalysisRequest) -> AnalysisResponse:
+    # Maintain V27 structural validation precedence before capacity admission.
+    if validate_url(request.url)[0] != "valid_structure":
+        raise HTTPException(status_code=422, detail=INVALID_ANALYSIS_DETAIL)
+    try:
+        future = capacity.submit(lambda: _analyze(request))
+    except CapacityUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Analysis capacity temporarily unavailable.",
+                            headers={"Retry-After": str(RETRY_AFTER_SECONDS)}) from exc
+    # The concurrent Future, not the ASGI request, owns its admission slot.
+    return await asyncio.wrap_future(future)
+
+
+def _analyze(request: AnalysisRequest) -> AnalysisResponse:
     """
     Analyze a URL for potential phishing.
 

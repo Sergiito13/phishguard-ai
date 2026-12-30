@@ -11,7 +11,11 @@ from functools import lru_cache
 from threading import Lock
 
 
-from app.services.model_integrity import load_model, preflight_model
+from app.services.model_integrity import (
+    ModelUnavailableError,
+    load_model,
+    preflight_model as _integrity_preflight,
+)
 from predict_url import predict_url, validate_url
 
 
@@ -20,6 +24,46 @@ from predict_url import predict_url, validate_url
 # ============================================================
 
 _model_lock = Lock()
+# Independent from the model load lock: readiness remains constant-time even
+# while deserialization is in progress. This is the last verified state, not a
+# live disk probe or prediction guarantee.
+_state_lock = Lock()
+_state = "unknown"
+_state_epoch = object()
+
+
+def readiness_model() -> str:
+    with _state_lock:
+        return _state
+
+
+def _set_state(state: str) -> None:
+    global _state, _state_epoch
+    with _state_lock:
+        _state = state
+        _state_epoch = object()
+
+
+def preflight_model() -> None:
+    """Publish the startup preflight result, without loading the model."""
+    with _state_lock:
+        epoch = _state_epoch
+
+    def publish(state: str) -> None:
+        global _state, _state_epoch
+        with _state_lock:
+            # Never overwrite a newer cold-load/cache decision or an already
+            # loaded verified package with a disk-only observation.
+            if _state_epoch is epoch and _state != "loaded_verified":
+                _state = state
+                _state_epoch = object()
+
+    try:
+        _integrity_preflight()
+    except ModelUnavailableError:
+        publish("unavailable")
+        raise
+    publish("preflight_verified")
 
 
 @lru_cache(maxsize=1)
@@ -42,12 +86,19 @@ def get_model() -> dict:
     # Lock around the lookup and load so only one successful cold load occurs
     # per process. Prediction itself is not serialized by this lock.
     with _model_lock:
-        return _cached_model()
+        try:
+            package = _cached_model()
+        except (FileNotFoundError, ModelUnavailableError):
+            _set_state("unavailable")
+            raise
+        _set_state("loaded_verified")
+        return package
 
 
 def _clear_model_cache() -> None:
     with _model_lock:
         _cached_model.cache_clear()
+        _set_state("unknown")
 
 
 # Keep the existing internal test/diagnostic accessors. Errors are not cached.
