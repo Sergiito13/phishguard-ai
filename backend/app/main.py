@@ -4,8 +4,11 @@ PhishGuard AI - FastAPI Application
 Main entry point for the phishing detection REST API.
 """
 
+import asyncio
 from contextlib import asynccontextmanager
+import json
 import logging
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -18,6 +21,9 @@ from app.request_guard import AnalysisBodyLimit, INVALID_ANALYSIS_DETAIL, is_ana
 
 from app.services import model_service
 from app.services.model_integrity import ModelUnavailableError
+from app.services.operational_metrics import (
+    LATENCY_UPPER_BOUNDS_MS, OperationalMetrics, OperationalMetricsMiddleware,
+)
 
 from app.api.routes import (
     health,
@@ -30,6 +36,30 @@ from app.api.routes import (
 # ============================================================
 
 logger = logging.getLogger(__name__)
+metrics_logger = logging.getLogger("uvicorn.error")
+operational_metrics = OperationalMetrics()
+METRICS_LOG_INTERVAL_SECONDS = 60
+
+
+def operational_snapshot() -> dict:
+    """Operator-only in-process diagnostic; never registered as an HTTP route."""
+    return {
+        "schema_version": 1,
+        "scope": "process_local",
+        "latency_upper_bounds_ms": LATENCY_UPPER_BOUNDS_MS,
+        "routes": operational_metrics.snapshot(),
+        "capacity": analyze.capacity.snapshot(),
+        "readiness": model_service.readiness_model(),
+    }
+
+
+async def _report_metrics(stop: asyncio.Event) -> None:
+    while not stop.is_set():
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=METRICS_LOG_INTERVAL_SECONDS)
+        except asyncio.TimeoutError:
+            metrics_logger.info("PhishGuard metrics: %s", json.dumps(operational_snapshot()))
+    metrics_logger.info("PhishGuard metrics: %s", json.dumps(operational_snapshot()))
 
 
 @asynccontextmanager
@@ -41,7 +71,16 @@ async def lifespan(app: FastAPI):
         await run_in_threadpool(model_service.preflight_model)
     except ModelUnavailableError:
         logger.warning("Machine Learning model startup preflight failed.")
-    yield
+    if os.environ.get("PHISHGUARD_LOG_METRICS") != "1":
+        yield
+        return
+    stop = asyncio.Event()
+    reporter = asyncio.create_task(_report_metrics(stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await reporter
 
 
 app = FastAPI(
@@ -110,6 +149,9 @@ app.add_middleware(
         "Content-Type",
     ],
 )
+
+
+app.add_middleware(OperationalMetricsMiddleware, metrics=operational_metrics)
 
 
 @app.exception_handler(RequestValidationError)
